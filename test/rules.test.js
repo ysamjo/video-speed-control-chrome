@@ -1,5 +1,6 @@
 const { suite } = require('./harness')
-const { channelKey, normalizeRules, validSpeed, resolve, readChannel } = require('../rules')
+const { DEFAULT_CHANNEL_RULES, channelKey, normalizeRules, mergeDefaultRules, removedDefaultPatterns, compactChannelRules, validSpeed, resolve, readChannel } = require('../rules')
+const ruleFor = (rules, pattern) => rules.find(rule => rule.type === 'channel' && rule.pattern === pattern)
 async function run() {
   const s = suite()
   s.check('Kanal-Link normalisieren', channelKey('https://www.youtube.com/@Sportstudio/videos'), '@sportstudio')
@@ -13,6 +14,29 @@ async function run() {
   for (const value of ['', ' ', NaN, Infinity, 0, 0.1, 10.1, 'falsch']) s.check(`Ungültiges Tempo ${value}`, validSpeed(value), null)
   s.check('Altes Beispiel wird durch sportstudio ersetzt', normalizeRules([{ pattern: 'sport', speed: 1.1 }])[0].pattern, '@sportstudio')
   s.check('Leere gespeicherte Regelliste bleibt leer', normalizeRules([]).length, 0)
+  const partial = normalizeRules([{ type: 'channel', pattern: '@sportstudio', speed: 1 }])
+  const merged = mergeDefaultRules(partial, null)
+  s.check('Neue Standardkanäle ergänzen @seriea', ruleFor(merged, '@seriea')?.speed, 1)
+  s.check('Neue Standardkanäle ergänzen @sportstudiofussball', ruleFor(merged, '@sportstudiofussball')?.speed, 1)
+  s.check('Individuelles Kanaltempo bleibt erhalten', ruleFor(mergeDefaultRules([{ type: 'channel', pattern: '@sportstudio', speed: 1.25 }], null), '@sportstudio')?.speed, 1.25)
+  const withRemoved = mergeDefaultRules(partial, ['@seriea'])
+  s.check('Entfernter Standardkanal wird nicht wieder ergänzt', ruleFor(withRemoved, '@seriea'), undefined)
+  s.check('Neuer Standardkanal wird trotz entfernter Liste ergänzt', ruleFor(withRemoved, '@sportstudiofussball')?.speed, 1)
+  s.check('Bewusst leere Liste bleibt ohne entfernte Standards leer', mergeDefaultRules([], null).length, 0)
+  s.check('Kompakte leere Liste mit bekannter Entfernungsliste lädt alle Standards', mergeDefaultRules([], []).length, DEFAULT_CHANNEL_RULES.length)
+  s.check('Unveränderte Standards werden kompakt als leere Abweichung gespeichert', compactChannelRules(DEFAULT_CHANNEL_RULES).length, 0)
+  const compacted = compactChannelRules([
+    ...DEFAULT_CHANNEL_RULES.filter(r => r.pattern !== '@sportstudio'),
+    { type: 'channel', pattern: '@sportstudio', aliases: ['channel/UCE0RhriywrL8XhXbo87tMKQ'], speed: 1.25 },
+    { type: 'channel', pattern: '@customchannel', speed: 1.5 },
+  ])
+  s.check('Kompaktierung behält nur Abweichungen und eigene Kanäle', compacted.length, 2)
+  s.check('Kompaktierung behält geändertes Standardtempo', ruleFor(compacted, '@sportstudio')?.speed, 1.25)
+  s.check('Kompaktierung behält eigenen Kanal', ruleFor(compacted, '@customchannel')?.speed, 1.5)
+  const removed = removedDefaultPatterns(partial)
+  s.check('Fehlende Standards werden als entfernt erkannt', removed.includes('@seriea'), true)
+  s.check('Vorhandener Standard gilt nicht als entfernt', removed.includes('@sportstudio'), false)
+  s.check('Neuer Standard fehlt in älterer Liste', removed.includes('@sportstudiofussball'), true)
   s.check('Bestehende individuelle URL-Regel bleibt erhalten', normalizeRules([{ pattern: 'example.org', speed: 2 }])[0].type, 'url')
   s.check('Ungültige Regeln werden nicht angewendet', normalizeRules([{ type: 'channel', pattern: '@foo', speed: 'kaputt' }]).length, 0)
   const rules = normalizeRules([{ type: 'url', pattern: 'youtube', speed: 2 }, { type: 'channel', pattern: '@sportstudio', speed: 1 }])

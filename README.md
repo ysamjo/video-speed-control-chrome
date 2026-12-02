@@ -2,12 +2,12 @@
 
 Portierung des Userscripts „Video Speed Control with Keyboard" als Chrome-Erweiterung (Manifest V3).
 
-## Kanalvorgaben und manuelles Tempo (2026.11.5)
+## Kanalvorgaben und manuelles Tempo (2026.12.1)
 
 Klick auf das Erweiterungssymbol öffnet die Verwaltung. Unter **Standardgeschwindigkeit pro Kanal** lassen sich Kanäle hinzufügen, bearbeiten und entfernen. Trage vorzugsweise den **@Handle** (z. B. `@sportstudio`) oder den vollständigen YouTube-Kanal-Link ein, wähle das Tempo und klicke auf **Einstellungen speichern**. Auch Kanal-IDs und exakte Anzeigenamen sind möglich; Handles und IDs vermeiden Verwechslungen bei gleichen Namen. Beim Speichern eines neuen Kanal-Links werden Handle und Kanal-ID einmalig über die öffentliche YouTube-Kanalseite abgeglichen; ein Server oder API-Schlüssel ist nicht nötig.
 
-- **1,0× voreingestellt** für 54 Sportkanäle (jeweils mit Kanal-ID als Alias, damit auch Umbenennungen des Handles greifen):
-  - **Deutsche Sender:** `@sportstudio`, `@sportschau`, `@skysport`, `@skysportde`, `@skysportaustria`, `@skysportpremierleague`, `@dazn`, `@daznde`, `@daznfussball`, `@daznuefachampionsleague`, `@rtlsport`, `@primevideosportde`, `@eurosportdeutschland`, `@sport1`, `@ransport`, `@kicker`, `@magentasport`, `@servustv`, `@sportbuzzer`, `@transfermarkt`
+- **1,0× voreingestellt** für 55 Sportkanäle (jeweils mit Kanal-ID als Alias, damit auch Umbenennungen des Handles greifen):
+  - **Deutsche Sender:** `@sportstudio`, `@sportstudiofussball`, `@sportschau`, `@skysport`, `@skysportde`, `@skysportaustria`, `@skysportpremierleague`, `@dazn`, `@daznde`, `@daznfussball`, `@daznuefachampionsleague`, `@rtlsport`, `@primevideosportde`, `@eurosportdeutschland`, `@sport1`, `@ransport`, `@kicker`, `@magentasport`, `@servustv`, `@sportbuzzer`, `@transfermarkt`
   - **Deutsche Ligen und Verbände:** `@bundesliga`, `@dfb`, `@hbl`, `@basketballbundesliga`, `@pennydel`, `@officialpdc`, `@teamdeutschland`
   - **Internationale Ligen und Wettbewerbe:** `@uefa`, `@premierleague`, `@laliga`, `@seriea`, `@ligue1`, `@fifa`, `@olympics`, `@skysports`, `@tntsports`, `@espn`
   - **US-Sport:** `@nfl`, `@nba`, `@mlb`, `@nhl`, `@ufc`, `@nascar`, `@indycar`
@@ -16,7 +16,7 @@ Klick auf das Erweiterungssymbol öffnet die Verwaltung. Unter **Standardgeschwi
 - **YouTube Kids: 1,0×** ist das Starttempo für alle Videos auf `youtubekids.com`. Die Website-Regel ist separat abschaltbar und hat den höchsten Vorrang.
 - Kanalregeln erkennen den Kanal des tatsächlich abgespielten Videos auf Watch-, Live-, Shorts-, mobilen und eingebetteten YouTube-Seiten. Bei gemeinsamen Uploads ohne Owner-Link werden die öffentlichen YouTube-Videodaten einmalig abgerufen, um den veröffentlichenden Hauptkanal zu ermitteln. Videotitel, Empfehlungen und Suchparameter lösen keine Kanalregel aus.
 - Kanal- und Kids-Regeln bestimmen das Starttempo. **S / D ändern das Tempo und merken es nach einer halben Sekunde als neues Standardtempo** (auch über Kanäle hinweg, in allen Tabs). **R und Auswahlen im Player-Menü gelten nur für das aktuelle Video.** Pausieren, Fortsetzen und Spulen behalten die Auswahl. **Beim nächsten Video gilt die passende Kanal-/Kids-Regel, sonst das zuletzt per S / D gewählte Standardtempo**, auch wenn YouTube das Videoelement wiederverwendet. Kanal- und Kids-Vorgaben bleiben unverändert; dauerhafte Kanaländerungen erfolgen in den Einstellungen.
-- Ohne Treffer gilt das Standardtempo; Kanalregeln haben Vorrang vor bisherigen URL-Regeln. Innerhalb einer Regelart gewinnt die erste passende Regel. Individuelle alte URL-Regeln bleiben erhalten; der alte Beispielwert `sport = 1.1` wird durch `@sportstudio = 1.0` ersetzt. Änderungen greifen nach dem Speichern auch in offenen Tabs.
+- Ohne Treffer gilt das Standardtempo; Kanalregeln haben Vorrang vor bisherigen URL-Regeln. Innerhalb einer Regelart gewinnt die erste passende Regel. Individuelle alte URL-Regeln bleiben erhalten; der alte Beispielwert `sport = 1.1` wird durch `@sportstudio = 1.0` ersetzt. Neu ergänzte Standardkanäle aus Updates werden bei bestehenden Installationen automatisch übernommen; bewusst entfernte Standardkanäle bleiben dauerhaft entfernt. Änderungen greifen nach dem Speichern auch in offenen Tabs.
 - **Diagnose:** Die Optionsseite zeigt unter **Erkannter Kanal** für alle offenen YouTube-Tabs den erkannten Kanal, die greifende Regel und das aktuelle Tempo. So lässt sich prüfen, ob Handle, Alias oder Sonderfall korrekt erkannt werden.
 
 Das alte Userscript in Tampermonkey/Violentmonkey für diese Websites deaktivieren, damit nicht zwei Geschwindigkeitssteuerungen gegeneinander arbeiten.
@@ -70,7 +70,7 @@ das 1,5-s-Enforce-Fenster über eine steuerbare Uhr sowie YouTubes Watch-Contain
 
 ```sh
 npm test          # oder direkt: node test/run.js
-npm run build     # ZIP: dist/video-speed-control-2026.11.10.zip
+npm run build     # ZIP: dist/video-speed-control-2026.12.1.zip
 ```
 
 GitHub Actions führt bei Push auf `main` und bei Pull Requests `npm test` und `npm run build` aus (`.github/workflows/ci.yml`).

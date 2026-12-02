@@ -121,10 +121,11 @@ const speedControl = (() => {
   const SPEED_KEY = 'playbackSpeed'
   const HOTKEYS_KEY = 'hotkeys'
   const CHANNEL_RULES_KEY = 'channelSpeeds'
+  const REMOVED_DEFAULTS_KEY = 'removedDefaultChannels'
   const KIDS_KEY = 'youtubeKidsNormalSpeed'
   const DEFAULT_HOTKEYS = { decrease: 's', increase: 'd', toggle: 'r' }
   const MIN = 0.25, MAX = 10, STEP = 0.1, TOGGLE_LOW = 1
-  const { DEFAULT_CHANNEL_RULES, normalizeRules, readChannel, resolve, mediaKey, isYouTube, isKids, channelKey } = VSC_RULES
+  const { DEFAULT_CHANNEL_RULES, mergeDefaultRules, readChannel, resolve, mediaKey, isYouTube, isKids, channelKey } = VSC_RULES
   const ENFORCE_MS = 1500   // begrenzter Schutz nach Hotkey, Skip und Wiederaufnahme
   const SAVE_DELAY_MS = 500 // träge schreiben: chrome.storage.sync begrenzt Schreibvorgänge pro Minute
   const MEDIA_EVENTS = ['play', 'playing', 'seeking', 'seeked', 'loadedmetadata']
@@ -137,6 +138,8 @@ const speedControl = (() => {
 
   let speed = 1.8
   let hotkeys = { ...DEFAULT_HOTKEYS }
+  let rawChannelRules = []
+  let removedDefaultChannels = null
   let channelRules = []
   let kids = true
   let navigating = false
@@ -226,11 +229,13 @@ const speedControl = (() => {
 
   const loadSettings = () => {
     try {
-      chrome.storage.sync.get({ [SPEED_KEY]: 1.8, [HOTKEYS_KEY]: DEFAULT_HOTKEYS, [CHANNEL_RULES_KEY]: DEFAULT_CHANNEL_RULES, [KIDS_KEY]: true }, (res) => {
+      chrome.storage.sync.get({ [SPEED_KEY]: 1.8, [HOTKEYS_KEY]: DEFAULT_HOTKEYS, [CHANNEL_RULES_KEY]: DEFAULT_CHANNEL_RULES, [REMOVED_DEFAULTS_KEY]: null, [KIDS_KEY]: true }, (res) => {
         if (chrome.runtime.lastError) return log('Fehler beim Laden der Einstellungen', chrome.runtime.lastError)
         speed = clamp(Number(res[SPEED_KEY]) || 1)
         hotkeys = { ...DEFAULT_HOTKEYS, ...res[HOTKEYS_KEY] }
-        channelRules = normalizeRules(res[CHANNEL_RULES_KEY])
+        rawChannelRules = res[CHANNEL_RULES_KEY]
+        removedDefaultChannels = res[REMOVED_DEFAULTS_KEY]
+        channelRules = mergeDefaultRules(rawChannelRules, removedDefaultChannels)
         kids = res[KIDS_KEY] !== false
         settingsLoaded = true
         scheduleInitialApply()
@@ -247,9 +252,13 @@ const speedControl = (() => {
           if (ownSave) lastSaved = null
         }
         if (changes[HOTKEYS_KEY]?.newValue) hotkeys = { ...DEFAULT_HOTKEYS, ...changes[HOTKEYS_KEY].newValue }
-        if (changes[CHANNEL_RULES_KEY]?.newValue != null) channelRules = normalizeRules(changes[CHANNEL_RULES_KEY].newValue)
+        const rulesChanged = changes[CHANNEL_RULES_KEY]?.newValue != null
+        const removedChanged = changes[REMOVED_DEFAULTS_KEY] != null
+        if (rulesChanged) rawChannelRules = changes[CHANNEL_RULES_KEY].newValue
+        if (removedChanged) removedDefaultChannels = changes[REMOVED_DEFAULTS_KEY].newValue ?? null
+        if (rulesChanged || removedChanged) channelRules = mergeDefaultRules(rawChannelRules, removedDefaultChannels)
         if (changes[KIDS_KEY]) kids = changes[KIDS_KEY].newValue !== false
-        if ((changes[SPEED_KEY] && !ownSave) || changes[CHANNEL_RULES_KEY] || changes[KIDS_KEY]) refreshContext(true)
+        if ((changes[SPEED_KEY] && !ownSave) || rulesChanged || removedChanged || changes[KIDS_KEY]) refreshContext(true)
       })
     } catch (e) {
       log('Kein Zugriff auf chrome.storage – nutze Defaults', e)

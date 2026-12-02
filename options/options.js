@@ -1,9 +1,10 @@
 // Einstellungsseite: explizit speichern, Änderungen gelten live in offenen Tabs.
-const { DEFAULT_CHANNEL_RULES, channelKey, normalizeRules, validSpeed } = VSC_RULES
+const { DEFAULT_CHANNEL_RULES, channelKey, compactChannelRules, mergeDefaultRules, removedDefaultPatterns, validSpeed } = VSC_RULES
 const DEFAULTS = {
   hotkeys: { decrease: 's', increase: 'd', toggle: 'r' },
   playbackSpeed: 1.8,
   channelSpeeds: DEFAULT_CHANNEL_RULES,
+  removedDefaultChannels: null,
   youtubeKidsNormalSpeed: true,
   youtubeAiSummary: false,
   cinemaMode: true,
@@ -73,7 +74,7 @@ const render = settings => {
   $('playlist-runtime').checked = settings.playlistRuntime !== false
   $('timestamp-button').checked = settings.timestampButton !== false
   $('channels').replaceChildren()
-  normalizeRules(settings.channelSpeeds).forEach(rule => addRule(rule))
+  mergeDefaultRules(settings.channelSpeeds, settings.removedDefaultChannels).forEach(rule => addRule(rule))
 }
 
 const resolveAliases = async pattern => {
@@ -122,7 +123,7 @@ const save = async event => {
     for (const rule of rules) {
       if (rule.type === 'channel' && !rule.aliases.length) rule.aliases = await resolveAliases(rule.pattern)
     }
-    await chrome.storage.sync.set({ hotkeys, playbackSpeed: speed, channelSpeeds: rules, youtubeKidsNormalSpeed: $('kids').checked, youtubeAiSummary: $('ai-summary').checked, cinemaMode: $('cinema').checked, watchLaterCleanup: $('watch-later').checked, playlistRuntime: $('playlist-runtime').checked, timestampButton: $('timestamp-button').checked })
+    await chrome.storage.sync.set({ hotkeys, playbackSpeed: speed, channelSpeeds: compactChannelRules(rules), removedDefaultChannels: removedDefaultPatterns(rules), youtubeKidsNormalSpeed: $('kids').checked, youtubeAiSummary: $('ai-summary').checked, cinemaMode: $('cinema').checked, watchLaterCleanup: $('watch-later').checked, playlistRuntime: $('playlist-runtime').checked, timestampButton: $('timestamp-button').checked })
     dirty = false
     // Nach erfolgreicher Auflösung Aliasse behalten, auch wenn die Seite offen bleibt.
     ;[...$('channels').children].forEach((row, index) => { row.savedPattern = rules[index].pattern; row.aliases = rules[index].aliases })
@@ -137,9 +138,10 @@ $('add-channel').addEventListener('click', () => { addRule(undefined, true); sho
 $('reset').addEventListener('click', async () => {
   clearError()
   try {
-    await chrome.storage.sync.set(DEFAULTS)
+    const defaults = { ...DEFAULTS, channelSpeeds: [], removedDefaultChannels: [] }
+    await chrome.storage.sync.set(defaults)
     dirty = false
-    render(DEFAULTS)
+    render(defaults)
     showStatus('Standard wiederhergestellt: sportstudio und YouTube Kids 1,0×, sonst 1,8×; KI-Zusammenfassung aus, Kino-Modus und Später-ansehen-Aufräumer an.')
   } catch (e) { showError(`Zurücksetzen fehlgeschlagen: ${e.message}`) }
 })
