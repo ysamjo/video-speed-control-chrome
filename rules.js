@@ -3,6 +3,7 @@
   // Sport- und Streaming-Kanäle: englischer Originalton / Sport läuft mit 1,0×.
   const DEFAULT_CHANNEL_RULES = [
     { type: 'channel', pattern: '@sportstudio', aliases: ['channel/UCE0RhriywrL8XhXbo87tMKQ'], speed: 1 },
+    { type: 'channel', pattern: '@sportstudiofussball', aliases: ['channel/UClCIWcZNvq15p0Y-E4ToGOw'], speed: 1 },
     { type: 'channel', pattern: '@sportschau', aliases: ['channel/UCRFsyeKu07-LnHDG44O6uCA'], speed: 1 },
     { type: 'channel', pattern: '@skysport', aliases: ['channel/UCAvNr5DMVncoJnJAotXOjOQ'], speed: 1 },
     { type: 'channel', pattern: '@skysportde', aliases: ['channel/UCuOwl-VgqBHOzR8hWnonBcA'], speed: 1 },
@@ -96,6 +97,58 @@
     })
   }
 
+  /**
+   * Ergänzt neu hinzugekommene Standardkanäle bei bestehenden Installationen.
+   * Eine bewusst leere Liste bleibt leer, solange keine entfernten Standards bekannt sind.
+   */
+  const mergeDefaultRules = (savedRules, removedDefaults = null) => {
+    const normalized = normalizeRules(savedRules)
+    if (removedDefaults == null && normalized.length === 0) return []
+    const existing = new Set()
+    for (const rule of normalized) {
+      if (rule.type !== 'channel') continue
+      existing.add(rule.pattern)
+      for (const alias of rule.aliases || []) existing.add(alias)
+    }
+    const removed = new Set()
+    for (const value of (Array.isArray(removedDefaults) ? removedDefaults : [])) {
+      const key = channelKey(value)
+      if (key) removed.add(key)
+    }
+    const missing = DEFAULT_CHANNEL_RULES.flatMap(def => {
+      const keys = [def.pattern, ...(def.aliases || [])]
+      if (keys.some(key => existing.has(key) || removed.has(key))) return []
+      return [{ ...def, ...(Array.isArray(def.aliases) ? { aliases: [...def.aliases] } : {}) }]
+    })
+    return [...normalized, ...missing]
+  }
+
+  /** Standardkanäle, die in der gespeicherten Liste bewusst nicht mehr enthalten sind. */
+  const removedDefaultPatterns = (rules) => {
+    const present = new Set()
+    for (const rule of normalizeRules(rules)) {
+      if (rule.type !== 'channel') continue
+      present.add(rule.pattern)
+      for (const alias of rule.aliases || []) present.add(alias)
+    }
+    return DEFAULT_CHANNEL_RULES
+      .filter(def => ![def.pattern, ...(def.aliases || [])].some(key => present.has(key)))
+      .map(def => def.pattern)
+  }
+
+  /**
+   * Speichert nur eigene Regeln und geänderte Standardkanäle, damit das
+   * 8-KB-Limit pro Eintrag in chrome.storage.sync auch bei vielen eigenen Kanälen reicht.
+   */
+  const compactChannelRules = (rules) => normalizeRules(rules).filter(rule => {
+    if (rule.type !== 'channel') return true
+    const ruleKeys = [rule.pattern, ...(rule.aliases || [])]
+    return !DEFAULT_CHANNEL_RULES.some(def =>
+      Math.abs(def.speed - rule.speed) < 0.005
+      && [def.pattern, ...(def.aliases || [])].some(key => ruleKeys.includes(key))
+    )
+  })
+
   const mediaKey = location => {
     try {
       const url = new URL(location.href)
@@ -137,6 +190,6 @@
     return rule ? { key: `${rule.type}:${rule.pattern}`, rate: rule.speed }
       : { key: 'global', rate: speed }
   }
-  globalThis.VSC_RULES = { DEFAULT_CHANNEL_RULES, isYouTube, isKids, validSpeed, channelKey, normalizeRules, mediaKey, readChannel, resolve }
+  globalThis.VSC_RULES = { DEFAULT_CHANNEL_RULES, isYouTube, isKids, validSpeed, channelKey, normalizeRules, mergeDefaultRules, removedDefaultPatterns, compactChannelRules, mediaKey, readChannel, resolve }
   if (typeof module !== 'undefined') module.exports = globalThis.VSC_RULES
 })()

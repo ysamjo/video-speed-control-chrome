@@ -67,7 +67,7 @@ const makeEl = (over = {}) => {
 function load({ initial = 1.8, withVideo = true, storedSpeed = 1.8, deferSettings = false,
   cinema = true, hostname = 'example.com', pathname = '/', theater = false,
   theaterButton = true, applyTheaterOnClick = true, channel = null, channelName = '',
-  channelRules, kids = true, ownerVideoId = null, ancestorOrigins = [], collab = false, metadata, toasts = [], snackbars = [],
+  channelRules, removedDefaultChannels, kids = true, ownerVideoId = null, ancestorOrigins = [], collab = false, metadata, toasts = [], snackbars = [],
   initialPref = '', initialDark = false, deferRoot = false, aiSummary = false, aiSummaryAvailable = true,
   aiSummaryExpanded = false, descriptionExpanded = false, aiSummaryButton = true, aiSummaryAfterDescriptionExpand = false } = {}) {
   const winListeners = {}
@@ -75,6 +75,7 @@ function load({ initial = 1.8, withVideo = true, storedSpeed = 1.8, deferSetting
   const storage = { playbackSpeed: storedSpeed, cinemaMode: cinema, youtubeKidsNormalSpeed: kids, youtubeAiSummary: aiSummary }
   const requests = []
   if (channelRules !== undefined) storage.channelSpeeds = channelRules
+  if (removedDefaultChannels !== undefined) storage.removedDefaultChannels = removedDefaultChannels
   let fakeNow = 1000, theaterClicks = 0, pref = initialPref
   let summaryAvailable = aiSummaryAvailable, descriptionOpen = descriptionExpanded
   let descriptionClicks = 0, summaryClicks = 0
@@ -211,6 +212,10 @@ function load({ initial = 1.8, withVideo = true, storedSpeed = 1.8, deferSetting
     changeRules(value) {
       storage.channelSpeeds = value
       for (const fn of storageListeners) fn({ channelSpeeds: { newValue: value } }, 'sync')
+    },
+    changeRemovedDefaults(value) {
+      storage.removedDefaultChannels = value
+      for (const fn of storageListeners) fn({ removedDefaultChannels: { newValue: value } }, 'sync')
     },
     changeKids(value) {
       storage.youtubeKidsNormalSpeed = value

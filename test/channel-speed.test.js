@@ -23,6 +23,21 @@ async function run() {
     s.check('Globale Änderung überschreibt Kanalregel nicht', env.video.playbackRate, 1)
   }
   {
+    const partial = [{ type: 'channel', pattern: '@sportstudio', speed: 1 }]
+    const seriea = load({ ...YT, channel: '@seriea', channelRules: partial })
+    s.check('@seriea startet mit 1,0× trotz älterer Teil-Regelliste', seriea.video.playbackRate, 1)
+    const fussball = load({ ...YT, channel: '@sportstudiofussball', channelRules: partial })
+    s.check('@sportstudiofussball startet mit 1,0× trotz älterer Teil-Regelliste', fussball.video.playbackRate, 1)
+    const individual = load({ ...YT, channel: '@sportstudio', channelRules: [{ type: 'channel', pattern: '@sportstudio', speed: 1.25 }] })
+    s.check('Individuelles sportstudio-Tempo bleibt erhalten', individual.video.playbackRate, 1.25)
+    const removed = load({ ...YT, channel: '@seriea', channelRules: partial, removedDefaultChannels: ['@seriea'] })
+    s.check('Entfernter Standardkanal wird nicht wieder hinzugefügt', removed.video.playbackRate, 1.8)
+    const added = load({ ...YT, channel: '@sportstudiofussball', channelRules: partial, removedDefaultChannels: ['@seriea'] })
+    s.check('Neuer Standardkanal greift trotz entfernter Standards', added.video.playbackRate, 1)
+    removed.changeRemovedDefaults([])
+    s.check('Aufheben der Entfernung aktiviert Standardkanal sofort', removed.video.playbackRate, 1)
+  }
+  {
     const env = load({ ...YT, channel: null })
     env.setChannel('@sportstudio')
     env.mutate()
