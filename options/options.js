@@ -7,6 +7,8 @@ const DEFAULTS = {
   removedDefaultChannels: null,
   youtubeKidsNormalSpeed: true,
   youtubeAiSummary: false,
+  youtubeAiSummaryFallback: false,
+  geminiApiKey: '',
   cinemaMode: true,
   watchLaterCleanup: true,
   playlistRuntime: true,
@@ -69,6 +71,8 @@ const render = settings => {
   $('speed').value = validSpeed(settings.playbackSpeed) ?? DEFAULTS.playbackSpeed
   $('kids').checked = settings.youtubeKidsNormalSpeed !== false
   $('ai-summary').checked = settings.youtubeAiSummary === true
+  $('ai-summary-fallback').checked = settings.youtubeAiSummaryFallback === true
+  $('gemini-api-key').value = settings.geminiApiKey || ''
   $('cinema').checked = settings.cinemaMode !== false
   $('watch-later').checked = settings.watchLaterCleanup !== false
   $('playlist-runtime').checked = settings.playlistRuntime !== false
@@ -123,7 +127,7 @@ const save = async event => {
     for (const rule of rules) {
       if (rule.type === 'channel' && !rule.aliases.length) rule.aliases = await resolveAliases(rule.pattern)
     }
-    await chrome.storage.sync.set({ hotkeys, playbackSpeed: speed, channelSpeeds: compactChannelRules(rules), removedDefaultChannels: removedDefaultPatterns(rules), youtubeKidsNormalSpeed: $('kids').checked, youtubeAiSummary: $('ai-summary').checked, cinemaMode: $('cinema').checked, watchLaterCleanup: $('watch-later').checked, playlistRuntime: $('playlist-runtime').checked, timestampButton: $('timestamp-button').checked })
+    await chrome.storage.sync.set({ hotkeys, playbackSpeed: speed, channelSpeeds: compactChannelRules(rules), removedDefaultChannels: removedDefaultPatterns(rules), youtubeKidsNormalSpeed: $('kids').checked, youtubeAiSummary: $('ai-summary').checked, youtubeAiSummaryFallback: $('ai-summary-fallback').checked, geminiApiKey: $('gemini-api-key').value.trim(), cinemaMode: $('cinema').checked, watchLaterCleanup: $('watch-later').checked, playlistRuntime: $('playlist-runtime').checked, timestampButton: $('timestamp-button').checked })
     dirty = false
     // Nach erfolgreicher Auflösung Aliasse behalten, auch wenn die Seite offen bleibt.
     ;[...$('channels').children].forEach((row, index) => { row.savedPattern = rules[index].pattern; row.aliases = rules[index].aliases })

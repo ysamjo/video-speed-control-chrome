@@ -670,6 +670,13 @@ const youtubeAiSummary = (() => {
 
   const onWatchPage = () => VSC_RULES.isYouTube(location.hostname) && location.pathname === '/watch'
   const summaryTrigger = () => document.querySelector('#video-summary ytd-expandable-metadata-renderer')?.querySelector('#collapsed-title')
+  const notifyNative = (available) => {
+    const detail = { available, href: location.href }
+    const event = typeof CustomEvent === 'function'
+      ? new CustomEvent('vsc-ai-summary-native', { detail })
+      : { type: 'vsc-ai-summary-native', detail }
+    document.dispatchEvent?.(event)
+  }
   const watchMatchesVideo = () => {
     const watchId = document.querySelector('ytd-watch-flexy')?.getAttribute?.('video-id')
     return !watchId || watchId === new URL(location.href).searchParams.get('v')
@@ -705,6 +712,7 @@ const youtubeAiSummary = (() => {
     const summary = document.querySelector('#video-summary ytd-expandable-metadata-renderer')
     const trigger = summary?.querySelector('#collapsed-title')
     if (trigger) {
+      notifyNative(true)
       if (descriptionProbe?.href === location.href) clearProbe()
       if (summary.hasAttribute('is-expanded')) return
       const descriptionButton = document.querySelector('#description-inline-expander')
@@ -717,11 +725,15 @@ const youtubeAiSummary = (() => {
       trigger.click()
       return
     }
-    if (summary) return
+    if (summary) return notifyNative(false)
     const expander = document.querySelector('#description-inline-expander')
     const descriptionButton = expander
       ?.querySelector('tp-yt-paper-button#expand:not([hidden]), button[aria-label="Show more"]:not([hidden])')
-    if (!descriptionButton || descriptionProbe || probedHref === location.href) return
+    if (!descriptionButton) {
+      if (!descriptionProbe) notifyNative(false)
+      return
+    }
+    if (descriptionProbe || probedHref === location.href) return
     const onInput = () => clearProbe()
     descriptionProbe = { href: location.href, expander, onInput }
     expander.addEventListener('pointerdown', onInput, true)
@@ -735,6 +747,7 @@ const youtubeAiSummary = (() => {
       if (!descriptionProbe || descriptionProbe.href !== location.href) return
       if (summaryTrigger()) return clearProbe()
       restoreDescription()
+      notifyNative(false)
     }, RESTORE_DELAY_MS)
   }
 

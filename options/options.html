@@ -60,6 +60,10 @@
         <section aria-labelledby="ai-summary-title">
           <h2 id="ai-summary-title">YouTube-KI-Zusammenfassung</h2>
           <label class="check" for="ai-summary"><input type="checkbox" id="ai-summary" name="ai-summary"><span><strong>Vorhandene Zusammenfassung automatisch öffnen</strong><br>Nutzt YouTubes eigene KI-Zusammenfassung auf Videoseiten, sofern YouTube sie anbietet. Standardmäßig ausgeschaltet.</span></label>
+          <label class="check" for="ai-summary-fallback"><input type="checkbox" id="ai-summary-fallback" name="ai-summary-fallback"><span><strong>Eigene KI-Zusammenfassung als Fallback (Gemini)</strong><br>Erstellt ab 10 Minuten Videolänge eine Zusammenfassung über Google AI Studio, wenn YouTube keine eigene anbietet. Standardmäßig ausgeschaltet.</span></label>
+          <label for="gemini-api-key">Google AI Studio API-Key (für Fallback)</label>
+          <input id="gemini-api-key" name="gemini-api-key" type="password" autocomplete="off" spellcheck="false" placeholder="AIza...">
+          <p class="hint">API-Key von aistudio.google.com/apikey. Wird nur für den Gemini-Fallback benötigt.</p>
         </section>
         <section aria-labelledby="cinema-title">
           <h2 id="cinema-title">YouTube-Ansicht</h2>
