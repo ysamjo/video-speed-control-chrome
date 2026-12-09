@@ -57,6 +57,7 @@
     { type: 'channel', pattern: '@giroditalia', aliases: ['channel/UCe10BxbsFg9Kbmkg-ean_Dg'], speed: 1 },
     { type: 'channel', pattern: '@sportbuzzer', aliases: ['channel/UCgl60be0ucr6WdpHqG6EA7A'], speed: 1 },
     { type: 'channel', pattern: '@transfermarkt', aliases: ['channel/UCRfs7Y0wWMjl4pmdvEQgjVA'], speed: 1 },
+    { type: 'channel', pattern: '@mls', aliases: ['channel/UCSZbXT5TLLW_i-5W8FZpFsg'], speed: 1 },
   ]
   const isYouTube = hostname => /(^|\.)youtube(?:-nocookie)?\.com$/i.test(hostname)
   const isKids = hostname => /(^|\.)youtubekids\.com$/i.test(hostname)

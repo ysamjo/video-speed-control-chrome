@@ -53,5 +53,6 @@
   {"handle": "@giroditalia", "id": "UCe10BxbsFg9Kbmkg-ean_Dg", "name": "Giro d'Italia", "speed": 1},
   {"handle": "@sportbuzzer", "id": "UCgl60be0ucr6WdpHqG6EA7A", "name": "Sportbuzzer", "speed": 1},
   {"handle": "@transfermarkt", "id": "UCRfs7Y0wWMjl4pmdvEQgjVA", "name": "Transfermarkt", "speed": 1},
-  {"handle": "@daznuefachampionsleague", "id": "UCB-GdMjyokO9lZkKU_oIK6g", "name": "DAZN UEFA Champions League", "speed": 1}
+  {"handle": "@daznuefachampionsleague", "id": "UCB-GdMjyokO9lZkKU_oIK6g", "name": "DAZN UEFA Champions League", "speed": 1},
+  {"handle": "@mls", "id": "UCSZbXT5TLLW_i-5W8FZpFsg", "name": "Major League Soccer", "speed": 1}
 ]
