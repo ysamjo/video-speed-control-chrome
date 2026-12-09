@@ -52,7 +52,7 @@ function makeElement(id = '') {
 }
 
 function loadOptions(stored = {}) {
-  const ids = ['error', 'status', 'settings-fields', 'decrease', 'increase', 'toggle', 'speed', 'kids', 'cinema', 'watch-later', 'ai-summary', 'playlist-runtime', 'timestamp-button', 'channels', 'settings', 'add-channel', 'reset', 'diagnose', 'diagnose-result']
+  const ids = ['error', 'status', 'settings-fields', 'decrease', 'increase', 'toggle', 'speed', 'kids', 'cinema', 'watch-later', 'ai-summary', 'ai-summary-fallback', 'gemini-api-key', 'playlist-runtime', 'timestamp-button', 'channels', 'settings', 'add-channel', 'reset', 'diagnose', 'diagnose-result']
   const elements = Object.fromEntries(ids.map(id => [id, makeElement(id)]))
   const data = { ...stored }
   const saved = []

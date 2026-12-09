@@ -23,7 +23,7 @@ function makeElement(id = '') {
 }
 
 function loadOptions(stored = {}) {
-  const ids = ['error', 'status', 'settings-fields', 'decrease', 'increase', 'toggle', 'speed', 'kids', 'cinema', 'watch-later', 'ai-summary', 'playlist-runtime', 'timestamp-button', 'channels', 'settings', 'add-channel', 'reset', 'diagnose', 'diagnose-result']
+  const ids = ['error', 'status', 'settings-fields', 'decrease', 'increase', 'toggle', 'speed', 'kids', 'cinema', 'watch-later', 'ai-summary', 'ai-summary-fallback', 'gemini-api-key', 'playlist-runtime', 'timestamp-button', 'channels', 'settings', 'add-channel', 'reset', 'diagnose', 'diagnose-result']
   const elements = Object.fromEntries(ids.map(id => [id, makeElement(id)]))
   const data = { channelSpeeds: [], ...stored }
   const saved = []
@@ -60,22 +60,30 @@ async function run() {
     const { elements } = loadOptions()
     await tick(0)
     s.check('KI-Zusammenfassung ist in den Standardeinstellungen aus', elements['ai-summary'].checked, false)
+    s.check('Gemini-Fallback ist in den Standardeinstellungen aus', elements['ai-summary-fallback'].checked, false)
+    s.check('Gemini-API-Key ist standardmäßig leer', elements['gemini-api-key'].value, '')
   }
 
   {
-    const { elements } = loadOptions({ youtubeAiSummary: true })
+    const { elements } = loadOptions({ youtubeAiSummary: true, youtubeAiSummaryFallback: true, geminiApiKey: 'AIzaTest123' })
     await tick(0)
     s.check('Gespeicherte Aktivierung wird in der Option angezeigt', elements['ai-summary'].checked, true)
+    s.check('Gespeicherter Gemini-Fallback wird angezeigt', elements['ai-summary-fallback'].checked, true)
+    s.check('Gespeicherter Gemini-API-Key wird angezeigt', elements['gemini-api-key'].value, 'AIzaTest123')
   }
 
   {
     const { elements, saved } = loadOptions()
     await tick(0)
     elements['ai-summary'].checked = true
+    elements['ai-summary-fallback'].checked = true
+    elements['gemini-api-key'].value = '  AIzaSavedKey  '
     elements.settings.dispatch('submit')
     await tick(0)
     const stored = Object.assign({}, ...saved)
     s.check('Speichern übernimmt die aktivierte KI-Zusammenfassung', stored.youtubeAiSummary, true)
+    s.check('Speichern übernimmt den aktivierten Gemini-Fallback', stored.youtubeAiSummaryFallback, true)
+    s.check('Speichern übernimmt und trimmt den Gemini-API-Key', stored.geminiApiKey, 'AIzaSavedKey')
   }
 
   {
@@ -85,15 +93,20 @@ async function run() {
     await tick(0)
     const stored = Object.assign({}, ...saved)
     s.check('Speichern schreibt die standardmäßig deaktivierte Option', stored.youtubeAiSummary, false)
+    s.check('Speichern schreibt den standardmäßig deaktivierten Gemini-Fallback', stored.youtubeAiSummaryFallback, false)
   }
 
   {
-    const { elements, saved } = loadOptions({ youtubeAiSummary: true })
+    const { elements, saved } = loadOptions({ youtubeAiSummary: true, youtubeAiSummaryFallback: true, geminiApiKey: 'AIzaTest123' })
     await tick(0)
     elements.reset.dispatch('click')
     await tick(0)
     s.check('Zurücksetzen deaktiviert die KI-Zusammenfassung', saved.at(-1)?.youtubeAiSummary, false)
+    s.check('Zurücksetzen deaktiviert den Gemini-Fallback', saved.at(-1)?.youtubeAiSummaryFallback, false)
+    s.check('Zurücksetzen leert den Gemini-API-Key', saved.at(-1)?.geminiApiKey, '')
     s.check('Zurücksetzen aktualisiert die Checkbox', elements['ai-summary'].checked, false)
+    s.check('Zurücksetzen aktualisiert die Fallback-Checkbox', elements['ai-summary-fallback'].checked, false)
+    s.check('Zurücksetzen leert das API-Key-Feld', elements['gemini-api-key'].value, '')
   }
 
   return s.report()
