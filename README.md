@@ -6,11 +6,11 @@ Portierung des Userscripts „Video Speed Control with Keyboard" als Chrome-Erwe
 
 Klick auf das Erweiterungssymbol öffnet die Verwaltung. Unter **Standardgeschwindigkeit pro Kanal** lassen sich Kanäle hinzufügen, bearbeiten und entfernen. Trage vorzugsweise den **@Handle** (z. B. `@sportstudio`) oder den vollständigen YouTube-Kanal-Link ein, wähle das Tempo und klicke auf **Einstellungen speichern**. Auch Kanal-IDs und exakte Anzeigenamen sind möglich; Handles und IDs vermeiden Verwechslungen bei gleichen Namen. Beim Speichern eines neuen Kanal-Links werden Handle und Kanal-ID einmalig über die öffentliche YouTube-Kanalseite abgeglichen; ein Server oder API-Schlüssel ist nicht nötig.
 
-- **1,0× voreingestellt** für 55 Sportkanäle (jeweils mit Kanal-ID als Alias, damit auch Umbenennungen des Handles greifen):
+- **1,0× voreingestellt** für 56 Sportkanäle (jeweils mit Kanal-ID als Alias, damit auch Umbenennungen des Handles greifen):
   - **Deutsche Sender:** `@sportstudio`, `@sportstudiofussball`, `@sportschau`, `@skysport`, `@skysportde`, `@skysportaustria`, `@skysportpremierleague`, `@dazn`, `@daznde`, `@daznfussball`, `@daznuefachampionsleague`, `@rtlsport`, `@primevideosportde`, `@eurosportdeutschland`, `@sport1`, `@ransport`, `@kicker`, `@magentasport`, `@servustv`, `@sportbuzzer`, `@transfermarkt`
   - **Deutsche Ligen und Verbände:** `@bundesliga`, `@dfb`, `@hbl`, `@basketballbundesliga`, `@pennydel`, `@officialpdc`, `@teamdeutschland`
   - **Internationale Ligen und Wettbewerbe:** `@uefa`, `@premierleague`, `@laliga`, `@seriea`, `@ligue1`, `@fifa`, `@olympics`, `@skysports`, `@tntsports`, `@espn`
-  - **US-Sport:** `@nfl`, `@nba`, `@mlb`, `@nhl`, `@ufc`, `@nascar`, `@indycar`
+  - **US-Sport:** `@nfl`, `@nba`, `@mlb`, `@nhl`, `@mls`, `@ufc`, `@nascar`, `@indycar`
   - **Motorsport und Radsport:** `@formula1`, `@motogp`, `@wrc`, `@letourdefrance`, `@giroditalia`
   - **Tennis:** `@atptour`, `@wimbledon`, `@usopen`, `@rolandgarros`, `@australianopen`
 - **YouTube Kids: 1,0×** ist das Starttempo für alle Videos auf `youtubekids.com`. Die Website-Regel ist separat abschaltbar und hat den höchsten Vorrang.

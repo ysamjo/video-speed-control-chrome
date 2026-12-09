@@ -90,7 +90,7 @@ async function run() {
     })
     await tick()
     const patterns = () => elements.channels.children.map(row => row.querySelector('.rule-pattern')?.value)
-    s.check('Altinstallation zeigt alle 55 Standardkanäle', elements.channels.children.length, DEFAULT_CHANNEL_RULES.length)
+    s.check('Altinstallation zeigt alle 56 Standardkanäle', elements.channels.children.length, DEFAULT_CHANNEL_RULES.length)
     s.check('Altinstallation ergänzt @sportstudiofussball', patterns().includes('@sportstudiofussball'), true)
     s.check('Altinstallation ergänzt @seriea', patterns().includes('@seriea'), true)
 
@@ -107,7 +107,7 @@ async function run() {
     await tick()
     s.check('Zurücksetzen speichert leere Abweichungen', JSON.stringify(saved[1]?.channelSpeeds), JSON.stringify([]))
     s.check('Zurücksetzen leert entfernte Standardkanäle', JSON.stringify(saved[1]?.removedDefaultChannels), JSON.stringify([]))
-    s.check('Zurücksetzen stellt alle 55 Kanäle wieder dar', elements.channels.children.length, DEFAULT_CHANNEL_RULES.length)
+    s.check('Zurücksetzen stellt alle 56 Kanäle wieder dar', elements.channels.children.length, DEFAULT_CHANNEL_RULES.length)
   }
 
   return s.report()
