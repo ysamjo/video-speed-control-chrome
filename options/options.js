@@ -6,6 +6,7 @@ const DEFAULTS = {
   channelSpeeds: DEFAULT_CHANNEL_RULES,
   removedDefaultChannels: null,
   youtubeKidsNormalSpeed: true,
+  liveTvNormalSpeed: true,
   youtubeAiSummary: false,
   youtubeAiSummaryFallback: false,
   geminiApiKey: '',
@@ -70,6 +71,7 @@ const render = settings => {
   for (const id of FIELDS) $(id).value = settings.hotkeys?.[id] || DEFAULTS.hotkeys[id]
   $('speed').value = validSpeed(settings.playbackSpeed) ?? DEFAULTS.playbackSpeed
   $('kids').checked = settings.youtubeKidsNormalSpeed !== false
+  $('live-tv').checked = settings.liveTvNormalSpeed !== false
   $('ai-summary').checked = settings.youtubeAiSummary === true
   $('ai-summary-fallback').checked = settings.youtubeAiSummaryFallback === true
   $('gemini-api-key').value = settings.geminiApiKey || ''
@@ -127,7 +129,7 @@ const save = async event => {
     for (const rule of rules) {
       if (rule.type === 'channel' && !rule.aliases.length) rule.aliases = await resolveAliases(rule.pattern)
     }
-    await chrome.storage.sync.set({ hotkeys, playbackSpeed: speed, channelSpeeds: compactChannelRules(rules), removedDefaultChannels: removedDefaultPatterns(rules), youtubeKidsNormalSpeed: $('kids').checked, youtubeAiSummary: $('ai-summary').checked, youtubeAiSummaryFallback: $('ai-summary-fallback').checked, geminiApiKey: $('gemini-api-key').value.trim(), cinemaMode: $('cinema').checked, watchLaterCleanup: $('watch-later').checked, playlistRuntime: $('playlist-runtime').checked, timestampButton: $('timestamp-button').checked })
+    await chrome.storage.sync.set({ hotkeys, playbackSpeed: speed, channelSpeeds: compactChannelRules(rules), removedDefaultChannels: removedDefaultPatterns(rules), youtubeKidsNormalSpeed: $('kids').checked, liveTvNormalSpeed: $('live-tv').checked, youtubeAiSummary: $('ai-summary').checked, youtubeAiSummaryFallback: $('ai-summary-fallback').checked, geminiApiKey: $('gemini-api-key').value.trim(), cinemaMode: $('cinema').checked, watchLaterCleanup: $('watch-later').checked, playlistRuntime: $('playlist-runtime').checked, timestampButton: $('timestamp-button').checked })
     dirty = false
     // Nach erfolgreicher Auflösung Aliasse behalten, auch wenn die Seite offen bleibt.
     ;[...$('channels').children].forEach((row, index) => { row.savedPattern = rules[index].pattern; row.aliases = rules[index].aliases })
@@ -146,7 +148,7 @@ $('reset').addEventListener('click', async () => {
     await chrome.storage.sync.set(defaults)
     dirty = false
     render(defaults)
-    showStatus('Standard wiederhergestellt: sportstudio und YouTube Kids 1,0×, sonst 1,8×; KI-Zusammenfassung aus, Kino-Modus und Später-ansehen-Aufräumer an.')
+    showStatus('Standard wiederhergestellt: sportstudio und YouTube Kids 1,0×, sonst 1,8×; Live-TV-Seiten (z. B. ARD/ZDF) 1,0×, KI-Zusammenfassung aus, Kino-Modus und Später-ansehen-Aufräumer an.')
   } catch (e) { showError(`Zurücksetzen fehlgeschlagen: ${e.message}`) }
 })
 const isYouTubeUrl = url => {
@@ -160,6 +162,7 @@ const ruleLabel = rule => {
   if (!rule) return 'unbekannt'
   if (rule.key === 'global') return `Standardtempo (${formatRate(rule.rate)})`
   if (rule.key === 'kids') return `YouTube Kids (${formatRate(rule.rate)})`
+  if (rule.key === 'live-tv') return `Live-TV (${formatRate(rule.rate)})`
   if (rule.key.startsWith('channel:')) return `Kanalregel ${rule.key.slice(8)} (${formatRate(rule.rate)})`
   if (rule.key.startsWith('url:')) return `URL-Regel ${rule.key.slice(4)} (${formatRate(rule.rate)})`
   return `${rule.key} (${formatRate(rule.rate)})`
@@ -206,6 +209,7 @@ const renderDiagnosis = results => {
     addDiagnosisRow(list, 'Aktuelles Tempo', `${formatRate(data.currentRate)}${data.manual ? ' (manuell für dieses Video)' : ''}`)
     addDiagnosisRow(list, 'Standardtempo', formatRate(data.storedSpeed))
     addDiagnosisRow(list, 'YouTube Kids', data.kids ? 'ja' : 'nein')
+    addDiagnosisRow(list, 'Live-TV-Seite', data.liveTv ? 'ja' : 'nein')
     card.append(list)
     box.append(card)
   }

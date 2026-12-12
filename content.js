@@ -123,6 +123,7 @@ const speedControl = (() => {
   const CHANNEL_RULES_KEY = 'channelSpeeds'
   const REMOVED_DEFAULTS_KEY = 'removedDefaultChannels'
   const KIDS_KEY = 'youtubeKidsNormalSpeed'
+  const LIVE_TV_KEY = 'liveTvNormalSpeed'
   const DEFAULT_HOTKEYS = { decrease: 's', increase: 'd', toggle: 'r' }
   const MIN = 0.25, MAX = 10, STEP = 0.1, TOGGLE_LOW = 1
   const { DEFAULT_CHANNEL_RULES, mergeDefaultRules, readChannel, resolve, mediaKey, isYouTube, isKids, channelKey } = VSC_RULES
@@ -142,6 +143,7 @@ const speedControl = (() => {
   let removedDefaultChannels = null
   let channelRules = []
   let kids = true
+  let liveTv = true
   let navigating = false
   let contextTimer
   let settingsLoaded = false
@@ -186,7 +188,7 @@ const speedControl = (() => {
     })()
     return []
   }
-  const context = () => resolve({ location, channels: navigating ? [] : channelsForContext(), rules: channelRules, speed, kids, kidsContext })
+  const context = () => resolve({ location, channels: navigating ? [] : channelsForContext(), rules: channelRules, speed, kids, kidsContext, liveTv })
 
   // YouTube verwendet dieselbe Blob-Quelle auch beim Spulen/Qualitätswechsel.
   // Dort identifiziert die Video-URL den Inhalt; sonst zusätzlich die Medienquelle.
@@ -229,7 +231,7 @@ const speedControl = (() => {
 
   const loadSettings = () => {
     try {
-      chrome.storage.sync.get({ [SPEED_KEY]: 1.8, [HOTKEYS_KEY]: DEFAULT_HOTKEYS, [CHANNEL_RULES_KEY]: DEFAULT_CHANNEL_RULES, [REMOVED_DEFAULTS_KEY]: null, [KIDS_KEY]: true }, (res) => {
+      chrome.storage.sync.get({ [SPEED_KEY]: 1.8, [HOTKEYS_KEY]: DEFAULT_HOTKEYS, [CHANNEL_RULES_KEY]: DEFAULT_CHANNEL_RULES, [REMOVED_DEFAULTS_KEY]: null, [KIDS_KEY]: true, [LIVE_TV_KEY]: true }, (res) => {
         if (chrome.runtime.lastError) return log('Fehler beim Laden der Einstellungen', chrome.runtime.lastError)
         speed = clamp(Number(res[SPEED_KEY]) || 1)
         hotkeys = { ...DEFAULT_HOTKEYS, ...res[HOTKEYS_KEY] }
@@ -237,6 +239,7 @@ const speedControl = (() => {
         removedDefaultChannels = res[REMOVED_DEFAULTS_KEY]
         channelRules = mergeDefaultRules(rawChannelRules, removedDefaultChannels)
         kids = res[KIDS_KEY] !== false
+        liveTv = res[LIVE_TV_KEY] !== false
         settingsLoaded = true
         scheduleInitialApply()
       })
@@ -258,7 +261,8 @@ const speedControl = (() => {
         if (removedChanged) removedDefaultChannels = changes[REMOVED_DEFAULTS_KEY].newValue ?? null
         if (rulesChanged || removedChanged) channelRules = mergeDefaultRules(rawChannelRules, removedDefaultChannels)
         if (changes[KIDS_KEY]) kids = changes[KIDS_KEY].newValue !== false
-        if ((changes[SPEED_KEY] && !ownSave) || rulesChanged || removedChanged || changes[KIDS_KEY]) refreshContext(true)
+        if (changes[LIVE_TV_KEY]) liveTv = changes[LIVE_TV_KEY].newValue !== false
+        if ((changes[SPEED_KEY] && !ownSave) || rulesChanged || removedChanged || changes[KIDS_KEY] || changes[LIVE_TV_KEY]) refreshContext(true)
       })
     } catch (e) {
       log('Kein Zugriff auf chrome.storage – nutze Defaults', e)
@@ -529,6 +533,7 @@ const speedControl = (() => {
       title: document.title || '',
       youtube: isYouTube(location.hostname),
       kids: isKids(location.hostname) || kidsContext,
+      liveTv: VSC_RULES.isLiveTv(location),
       channels: readChannel(document, location),
       channelName: ownerLabel(),
       rule: context(),

@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Video Speed Control with Keyboard",
-  "version": "2026.12.1",
-  "description": "Videotempo pro Kanal und YouTube Kids vorgeben. YouTube immer dunkel nutzen; native KI-Zusammenfassung optional öffnen.",
+  "version": "2026.12.2",
+  "description": "Videotempo pro Kanal, für YouTube Kids und auf Live-TV-Seiten vorgeben. YouTube immer dunkel nutzen; native KI-Zusammenfassung optional öffnen.",
   "author": "Vitus Schuhwerk",
   "license": "MIT",
   "permissions": ["storage"],

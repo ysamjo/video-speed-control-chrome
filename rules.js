@@ -61,6 +61,24 @@
   ]
   const isYouTube = hostname => /(^|\.)youtube(?:-nocookie)?\.com$/i.test(hostname)
   const isKids = hostname => /(^|\.)youtubekids\.com$/i.test(hostname)
+  // Öffentlich-rechtliche, private TV- und Streaming-Sender mit Linear-TV-Angebot.
+  // Die 1,0×-Vorgabe gilt nur auf deren Live-Seiten (siehe isLiveTv), nicht in den Mediatheken.
+  const LIVE_TV_HOSTS = [
+    'ardmediathek.de', 'daserste.de', 'das-erste.de', 'tagesschau24.de', 'zdf.de', 'arte.tv', '3sat.de', 'phoenix.de', 'kika.de',
+    'br.de', 'wdr.de', 'ndr.de', 'mdr.de', 'rbb-online.de', 'hr.de', 'swr.de', 'sr.de', 'radiobremen.de',
+    'joyn.de', 'rtlplus.de', 'rtl.de', 'prosieben.de', 'sat1.de', 'kabel1.de', 'vox.de', 'n-tv.de', 'welt.de',
+    'tele5.de', 'servustv.com', 'orf.at', 'dw.com',
+  ]
+  const LIVE_TV_PATH = /(?:^|\/)(?:live|livestream|live-tv|livetv|linear-tv|tv-live)(?:[-_/]|$)/i
+  const isLiveTv = (location) => {
+    if (!LIVE_TV_HOSTS.some(host => {
+      const name = String(location.hostname || '').toLowerCase().replace(/\.$/, '')
+      return name === host || name.endsWith(`.${host}`)
+    })) return false
+    let pathname = String(location.pathname || '')
+    try { pathname = decodeURIComponent(pathname) } catch { /* Rohpfad verwenden */ }
+    return LIVE_TV_PATH.test(pathname)
+  }
   const validSpeed = value => {
     if (String(value ?? '').trim() === '') return null
     const n = Number(String(value).replace(',', '.'))
@@ -182,15 +200,18 @@
     return [...keys]
   }
 
-  const resolve = ({ location, channels = [], rules = [], speed = 1.8, kids = true, kidsContext = false }) => {
+  const resolve = ({ location, channels = [], rules = [], speed = 1.8, kids = true, kidsContext = false, liveTv = true }) => {
     if (kids && (isKids(location.hostname) || kidsContext)) return { key: 'kids', rate: 1 }
     const href = (location.href || '').toLowerCase()
     // Kanalregeln sind spezifischer als die bisherigen URL-Muster.
-    const rule = rules.find(r => r.type === 'channel' && isYouTube(location.hostname) && [r.pattern, ...(r.aliases || [])].some(key => channels.includes(key)))
-      ?? rules.find(r => r.type === 'url' && href.includes(r.pattern))
-    return rule ? { key: `${rule.type}:${rule.pattern}`, rate: rule.speed }
+    const channelRule = rules.find(r => r.type === 'channel' && isYouTube(location.hostname) && [r.pattern, ...(r.aliases || [])].some(key => channels.includes(key)))
+    if (channelRule) return { key: `channel:${channelRule.pattern}`, rate: channelRule.speed }
+    // Live-TV-Seiten laufen immer in Echtzeit – wie YouTube Kids mit 1,0× starten.
+    if (liveTv && isLiveTv(location)) return { key: 'live-tv', rate: 1 }
+    const rule = rules.find(r => r.type === 'url' && href.includes(r.pattern))
+    return rule ? { key: `url:${rule.pattern}`, rate: rule.speed }
       : { key: 'global', rate: speed }
   }
-  globalThis.VSC_RULES = { DEFAULT_CHANNEL_RULES, isYouTube, isKids, validSpeed, channelKey, normalizeRules, mergeDefaultRules, removedDefaultPatterns, compactChannelRules, mediaKey, readChannel, resolve }
+  globalThis.VSC_RULES = { DEFAULT_CHANNEL_RULES, LIVE_TV_HOSTS, isYouTube, isKids, isLiveTv, validSpeed, channelKey, normalizeRules, mergeDefaultRules, removedDefaultPatterns, compactChannelRules, mediaKey, readChannel, resolve }
   if (typeof module !== 'undefined') module.exports = globalThis.VSC_RULES
 })()
