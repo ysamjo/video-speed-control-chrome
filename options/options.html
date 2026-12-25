@@ -9,7 +9,7 @@
 <body>
   <main>
     <h1>Video Speed Control</h1>
-    <p class="intro">Dein Standardtempo für Videos. Eigene Vorgaben für einzelne YouTube-Kanäle, YouTube Kids und Live-TV-Seiten.</p>
+    <p class="intro">Dein Standardtempo für Videos. Eigene Vorgaben für einzelne YouTube-Kanäle, YouTube Kids und Live-TV-Seiten; YouTube Music läuft immer mit 1,0×.</p>
     <p id="error" class="error" role="alert" tabindex="-1" hidden></p>
     <section aria-labelledby="diagnose-title">
       <h2 id="diagnose-title">Erkannter Kanal</h2>
@@ -33,6 +33,10 @@
             <span><strong>Videos auf YouTube Kids mit 1,0× starten</strong><br>Gilt für die gesamte Website youtubekids.com. Manuell überschreibbar bis zum nächsten Video; die Kids-Vorgabe hat Vorrang vor Kanalregeln.</span>
           </label>
         </section>
+        <section aria-labelledby="music-title">
+          <h2 id="music-title">YouTube Music</h2>
+          <p class="hint"><strong>Alle Titel auf music.youtube.com laufen mit 1,0×.</strong> Die Vorgabe ist immer aktiv und hat Vorrang vor Kanal-, Live-TV- und URL-Regeln. Pro Titel lässt sich das Tempo per Hotkey vorübergehend ändern; der nächste Titel startet wieder mit 1,0×.</p>
+        </section>
         <section aria-labelledby="live-tv-title">
           <h2 id="live-tv-title">Live-TV</h2>
           <label class="check" for="live-tv">
@@ -48,7 +52,7 @@
         </section>
         <section aria-labelledby="hotkeys-title">
           <h2 id="hotkeys-title">Hotkeys</h2>
-          <p id="hotkeys-help">Je ein Zeichen. Die Tasten gelten auch bei Kanal- und Kids-Vorgaben und greifen nicht beim Tippen in Eingabefelder oder mit Strg, Alt oder Cmd. Bei Buchstaben wird auch Shift ignoriert.</p>
+          <p id="hotkeys-help">Je ein Zeichen. Die Tasten gelten auch bei Kanal-, Kids- und YouTube-Music-Vorgaben und greifen nicht beim Tippen in Eingabefelder oder mit Strg, Alt oder Cmd. Bei Buchstaben wird auch Shift ignoriert.</p>
           <div class="hotkeys">
             <label for="decrease">Langsamer<input id="decrease" name="decrease" maxlength="1" required autocomplete="off" aria-describedby="hotkeys-help"></label>
             <label for="increase">Schneller<input id="increase" name="increase" maxlength="1" required autocomplete="off" aria-describedby="hotkeys-help"></label>

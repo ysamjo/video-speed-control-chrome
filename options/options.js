@@ -148,7 +148,7 @@ $('reset').addEventListener('click', async () => {
     await chrome.storage.sync.set(defaults)
     dirty = false
     render(defaults)
-    showStatus('Standard wiederhergestellt: sportstudio und YouTube Kids 1,0×, sonst 1,8×; Live-TV-Seiten (z. B. ARD/ZDF) 1,0×, KI-Zusammenfassung aus, Kino-Modus und Später-ansehen-Aufräumer an.')
+    showStatus('Standard wiederhergestellt: sportstudio, YouTube Kids und YouTube Music 1,0×, sonst 1,8×; Live-TV-Seiten (z. B. ARD/ZDF) 1,0×, KI-Zusammenfassung aus, Kino-Modus und Später-ansehen-Aufräumer an.')
   } catch (e) { showError(`Zurücksetzen fehlgeschlagen: ${e.message}`) }
 })
 const isYouTubeUrl = url => {
@@ -162,6 +162,7 @@ const ruleLabel = rule => {
   if (!rule) return 'unbekannt'
   if (rule.key === 'global') return `Standardtempo (${formatRate(rule.rate)})`
   if (rule.key === 'kids') return `YouTube Kids (${formatRate(rule.rate)})`
+  if (rule.key === 'music') return `YouTube Music (${formatRate(rule.rate)})`
   if (rule.key === 'live-tv') return `Live-TV (${formatRate(rule.rate)})`
   if (rule.key.startsWith('channel:')) return `Kanalregel ${rule.key.slice(8)} (${formatRate(rule.rate)})`
   if (rule.key.startsWith('url:')) return `URL-Regel ${rule.key.slice(4)} (${formatRate(rule.rate)})`
@@ -209,6 +210,7 @@ const renderDiagnosis = results => {
     addDiagnosisRow(list, 'Aktuelles Tempo', `${formatRate(data.currentRate)}${data.manual ? ' (manuell für dieses Video)' : ''}`)
     addDiagnosisRow(list, 'Standardtempo', formatRate(data.storedSpeed))
     addDiagnosisRow(list, 'YouTube Kids', data.kids ? 'ja' : 'nein')
+    addDiagnosisRow(list, 'YouTube Music', data.music ? 'ja' : 'nein')
     addDiagnosisRow(list, 'Live-TV-Seite', data.liveTv ? 'ja' : 'nein')
     card.append(list)
     box.append(card)
