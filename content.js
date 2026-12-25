@@ -126,7 +126,7 @@ const speedControl = (() => {
   const LIVE_TV_KEY = 'liveTvNormalSpeed'
   const DEFAULT_HOTKEYS = { decrease: 's', increase: 'd', toggle: 'r' }
   const MIN = 0.25, MAX = 10, STEP = 0.1, TOGGLE_LOW = 1
-  const { DEFAULT_CHANNEL_RULES, mergeDefaultRules, readChannel, resolve, mediaKey, isYouTube, isKids, channelKey } = VSC_RULES
+  const { DEFAULT_CHANNEL_RULES, mergeDefaultRules, readChannel, resolve, mediaKey, isYouTube, isYouTubeMusic, isKids, channelKey } = VSC_RULES
   const ENFORCE_MS = 1500   // begrenzter Schutz nach Hotkey, Skip und Wiederaufnahme
   const SAVE_DELAY_MS = 500 // träge schreiben: chrome.storage.sync begrenzt Schreibvorgänge pro Minute
   const MEDIA_EVENTS = ['play', 'playing', 'seeking', 'seeked', 'loadedmetadata']
@@ -532,6 +532,7 @@ const speedControl = (() => {
       url: location.href,
       title: document.title || '',
       youtube: isYouTube(location.hostname),
+      music: isYouTubeMusic(location.hostname),
       kids: isKids(location.hostname) || kidsContext,
       liveTv: VSC_RULES.isLiveTv(location),
       channels: readChannel(document, location),

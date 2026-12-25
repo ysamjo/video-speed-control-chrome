@@ -2,7 +2,7 @@
 
 Portierung des Userscripts „Video Speed Control with Keyboard" als Chrome-Erweiterung (Manifest V3).
 
-## Kanalvorgaben und manuelles Tempo (2026.12.2)
+## Kanalvorgaben und manuelles Tempo (2026.12.3)
 
 Klick auf das Erweiterungssymbol öffnet die Verwaltung. Unter **Standardgeschwindigkeit pro Kanal** lassen sich Kanäle hinzufügen, bearbeiten und entfernen. Trage vorzugsweise den **@Handle** (z. B. `@sportstudio`) oder den vollständigen YouTube-Kanal-Link ein, wähle das Tempo und klicke auf **Einstellungen speichern**. Auch Kanal-IDs und exakte Anzeigenamen sind möglich; Handles und IDs vermeiden Verwechslungen bei gleichen Namen. Beim Speichern eines neuen Kanal-Links werden Handle und Kanal-ID einmalig über die öffentliche YouTube-Kanalseite abgeglichen; ein Server oder API-Schlüssel ist nicht nötig.
 
@@ -14,9 +14,10 @@ Klick auf das Erweiterungssymbol öffnet die Verwaltung. Unter **Standardgeschwi
   - **Motorsport und Radsport:** `@formula1`, `@motogp`, `@wrc`, `@letourdefrance`, `@giroditalia`
   - **Tennis:** `@atptour`, `@wimbledon`, `@usopen`, `@rolandgarros`, `@australianopen`
 - **YouTube Kids: 1,0×** ist das Starttempo für alle Videos auf `youtubekids.com`. Die Website-Regel ist separat abschaltbar und hat den höchsten Vorrang.
+- **YouTube Music: 1,0×** ist fest auf `music.youtube.com` aktiv und nicht abschaltbar. Die Vorgabe hat Vorrang vor Kanal-, Live-TV- und URL-Regeln; pro Titel lässt sich das Tempo per Hotkey vorübergehend ändern, der nächste Titel startet wieder mit 1,0×.
 - **Live-TV: 1,0×** ist das Starttempo auf den Livestream-Seiten bekannter deutscher TV-Sender (ARD, ZDF, arte, 3sat, Phoenix, KiKA, die Dritten, Joyn, RTL+, RTL, ProSieben, Sat.1, Kabel Eins, VOX, n-tv, WELT, Tele 5, ServusTV, ORF, DW). Die Vorgabe gilt nur auf Live-Pfaden (`/live`, `/livestream`, `/live-tv` …), nicht für Mediathek-Videos auf Abruf, und ist in den Einstellungen abschaltbar. Kanalregeln haben weiterhin Vorrang; gegenüber bisherigen URL-Regeln gilt die Live-TV-Vorgabe zuerst.
 - Kanalregeln erkennen den Kanal des tatsächlich abgespielten Videos auf Watch-, Live-, Shorts-, mobilen und eingebetteten YouTube-Seiten. Bei gemeinsamen Uploads ohne Owner-Link werden die öffentlichen YouTube-Videodaten einmalig abgerufen, um den veröffentlichenden Hauptkanal zu ermitteln. Videotitel, Empfehlungen und Suchparameter lösen keine Kanalregel aus.
-- Kanal- und Kids-Regeln bestimmen das Starttempo. **S / D ändern das Tempo und merken es nach einer halben Sekunde als neues Standardtempo** (auch über Kanäle hinweg, in allen Tabs). **R und Auswahlen im Player-Menü gelten nur für das aktuelle Video.** Pausieren, Fortsetzen und Spulen behalten die Auswahl. **Beim nächsten Video gilt die passende Kanal-/Kids-Regel, sonst das zuletzt per S / D gewählte Standardtempo**, auch wenn YouTube das Videoelement wiederverwendet. Kanal- und Kids-Vorgaben bleiben unverändert; dauerhafte Kanaländerungen erfolgen in den Einstellungen.
+- Kanal-, Kids- und YouTube-Music-Regeln bestimmen das Starttempo. **S / D ändern das Tempo und merken es nach einer halben Sekunde als neues Standardtempo** (auch über Kanäle hinweg, in allen Tabs). **R und Auswahlen im Player-Menü gelten nur für das aktuelle Video.** Pausieren, Fortsetzen und Spulen behalten die Auswahl. **Beim nächsten Video gilt die passende Kanal-/Kids-/YouTube-Music-Regel, sonst das zuletzt per S / D gewählte Standardtempo**, auch wenn YouTube das Videoelement wiederverwendet. Kanal-, Kids- und YouTube-Music-Vorgaben bleiben unverändert; dauerhafte Kanaländerungen erfolgen in den Einstellungen.
 - Ohne Treffer gilt das Standardtempo; Kanalregeln haben Vorrang vor bisherigen URL-Regeln. Innerhalb einer Regelart gewinnt die erste passende Regel. Individuelle alte URL-Regeln bleiben erhalten; der alte Beispielwert `sport = 1.1` wird durch `@sportstudio = 1.0` ersetzt. Neu ergänzte Standardkanäle aus Updates werden bei bestehenden Installationen automatisch übernommen; bewusst entfernte Standardkanäle bleiben dauerhaft entfernt. Änderungen greifen nach dem Speichern auch in offenen Tabs.
 - **Diagnose:** Die Optionsseite zeigt unter **Erkannter Kanal** für alle offenen YouTube-Tabs den erkannten Kanal, die greifende Regel und das aktuelle Tempo. So lässt sich prüfen, ob Handle, Alias oder Sonderfall korrekt erkannt werden.
 
@@ -29,7 +30,7 @@ Das alte Userscript in Tampermonkey/Violentmonkey für diese Websites deaktivier
   - **D** – schneller (Schrittweite 0,1 ab der Auswahl für dieses Video; wird als neues Standardtempo gemerkt)
   - **R** – schaltet immer auf **1.00×**; steht das Video bereits auf 1.00×, geht es zurück auf die letzte Auswahl dieses Videos beziehungsweise dessen Startvorgabe. Das gemerkte Standardtempo bleibt unverändert. Liegen Auswahl und Vorgabe bei 1,00×, gibt es nichts umzuschalten.
 - **Einstellungsmenü** (Optionsseite): Alle drei Hotkeys sind frei definierbar (je genau ein Zeichen), zusätzlich können die gespeicherte Geschwindigkeit, die native KI-Zusammenfassung und der Kino-Modus eingestellt werden. Klick auf das Toolbar-Symbol öffnet die Einstellungen. Änderungen greifen sofort in allen offenen Tabs (`chrome.storage.sync`); per S / D geänderte Tempi erscheinen auch in einer bereits geöffneten Einstellungsseite. Ein ausstehender S/D-Schritt wird beim Neuladen oder Schließen des Tabs sofort geschrieben, statt verloren zu gehen.
-- Das gespeicherte Standardtempo (aus den Einstellungen oder zuletzt per S / D gewählt) wird bei neuen Videos angewendet, sofern keine Kanal-/Kids-Regel passt. R und die Auswahl im Player-Menü gelten nur für das laufende Video. Automatische Player-Resets nach Hotkeys, Spulen und Fortsetzen werden abgefangen. Auf YouTube gilt das auch für späte interne Tempo-Resets nach einem Videowechsel; eine bewusste Auswahl im Speed-Menü oder über dessen Regler bleibt möglich.
+- Das gespeicherte Standardtempo (aus den Einstellungen oder zuletzt per S / D gewählt) wird bei neuen Videos angewendet, sofern keine Kanal-/Kids-/YouTube-Music-Regel passt. R und die Auswahl im Player-Menü gelten nur für das laufende Video. Automatische Player-Resets nach Hotkeys, Spulen und Fortsetzen werden abgefangen. Auf YouTube gilt das auch für späte interne Tempo-Resets nach einem Videowechsel; eine bewusste Auswahl im Speed-Menü oder über dessen Regler bleibt möglich.
 - **Native Dunkelansicht immer aktiv (YouTube)**: YouTube wird beim Laden in seiner eigenen Dunkelansicht geöffnet. Die Erweiterung setzt YouTubes native Vorgabe und `html[dark]`, erhält vorhandene `PREF`-Werte bei und greift nach SPA-Navigation oder Theme-Rücksetzungen erneut ein. Andere Websites und YouTube Kids bleiben unverändert; es gibt keinen zusätzlichen Schalter.
 - **YouTube-KI-Zusammenfassung**: Auf Watch-Seiten kann die Erweiterung die vorhandene native KI-Zusammenfassung von YouTube automatisch öffnen. Sie klappt zuerst die Beschreibung aus, wartert auf YouTubes Rendering und betätigt dann den nativen Zusammenfassungs-Auslöser. Fehlt die Zusammenfassung, wird die Beschreibung nach kurzer Prüfung wieder eingeklappt. In den Einstellungen abschaltbar, Standard: **aus**.
 - **Kino-Modus immer aktiv (YouTube)**: Auf Watch- und Live-Seiten (`youtube.com/watch`, `/live/…`) wird der **Theatermodus** automatisch eingeschalten – der Player wird breit, aber nicht vollbild. Erkennung über `ytd-watch-flexy[theater]`, Umschalten über den `.ytp-size-button` (Fallback: Button-Text in lokaler Sprache). Wird der Modus von YouTube zurückgesetzt oder manuell ausgeschaltet, wird er nachgesetzt (MutationObserver + `yt-navigate-finish` decken YouTubes SPA-Navigation ab, 250 ms Debounce und 0,9 s Schutzfrist verhindern Hin-und-Her-Klicken). In den Einstellungen abschaltbar, Standard: **an**.
@@ -58,7 +59,7 @@ Das alte Userscript in Tampermonkey/Violentmonkey für diese Websites deaktivier
 | `watch-later.js` | Räumt `youtube.com/playlist?list=WL` auf: breite Liste, Papierkorb pro Eintrag |
 | `playlist-tools.js` | Playlist-Laufzeit und Zeitstempel-Knopf auf YouTube |
 | `background.js` | Öffnet die Einstellungen beim Toolbar-Klick |
-| `options/` | Einstellungsseite für Kanäle, YouTube Kids, Standardtempo und Hotkeys |
+| `options/` | Einstellungsseite für Kanäle, YouTube Kids, YouTube Music, Live-TV, Standardtempo und Hotkeys |
 | `icons/` | Toolbar- und Store-Icons |
 | `test/` | Regressionstests (laufen ohne Browser, siehe unten) |
 
@@ -71,7 +72,7 @@ das 1,5-s-Enforce-Fenster über eine steuerbare Uhr sowie YouTubes Watch-Contain
 
 ```sh
 npm test          # oder direkt: node test/run.js
-npm run build     # ZIP: dist/video-speed-control-2026.12.2.zip
+npm run build     # ZIP: dist/video-speed-control-2026.12.3.zip
 ```
 
 GitHub Actions führt bei Push auf `main` und bei Pull Requests `npm test` und `npm run build` aus (`.github/workflows/ci.yml`).
@@ -82,6 +83,7 @@ GitHub Actions führt bei Push auf `main` und bei Pull Requests `npm test` und `
 | `test/rules.test.js` | Kanal-Link-/ID-Normalisierung, gültige Geschwindigkeiten, Migration und Regelpriorität |
 | `test/channel-catalog.test.js` | `channels.json` gegen `rules.js` und (falls vorhanden) gegen die Morphe-TV-Vorgaben |
 | `test/channel-speed.test.js` | Kanalvorgaben und YouTube Kids: Hotkeys, Player-Änderungen, verzögerte Owner, SPA-Wechsel und Live-Einstellungen |
+| `test/youtube-music.test.js` | YouTube Music: fest 1,0×, Vorrang vor Kanal-/URL-Regeln, temporäre Hotkey-Auswahl, Rückkehr beim nächsten Titel und Domain-Abgrenzung |
 | `test/live-tv.test.js` | Live-TV-Vorgabe: Sender-Hosts und Live-Pfade, Priorität vor URL-Regeln, abschaltbar per Einstellung, Mediathek-Videos unberührt |
 | `test/hotkey-guard.test.js` | Hotkeys greifen nicht in Eingabefelder ein (inkl. `contenteditable`, Shadow DOM, Seiten ohne Video) |
 | `test/toggle.test.js` | Umschalten 1,00× ↔ gespeichert; Toast und tatsächliche Rate stimmen überein; Player-Overrides werden mit der *gewünschten* Rate bekämpft |

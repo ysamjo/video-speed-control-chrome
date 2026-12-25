@@ -60,6 +60,7 @@
     { type: 'channel', pattern: '@mls', aliases: ['channel/UCSZbXT5TLLW_i-5W8FZpFsg'], speed: 1 },
   ]
   const isYouTube = hostname => /(^|\.)youtube(?:-nocookie)?\.com$/i.test(hostname)
+  const isYouTubeMusic = hostname => /(^|\.)music\.youtube\.com$/i.test(hostname)
   const isKids = hostname => /(^|\.)youtubekids\.com$/i.test(hostname)
   // Öffentlich-rechtliche, private TV- und Streaming-Sender mit Linear-TV-Angebot.
   // Die 1,0×-Vorgabe gilt nur auf deren Live-Seiten (siehe isLiveTv), nicht in den Mediatheken.
@@ -202,6 +203,8 @@
 
   const resolve = ({ location, channels = [], rules = [], speed = 1.8, kids = true, kidsContext = false, liveTv = true }) => {
     if (kids && (isKids(location.hostname) || kidsContext)) return { key: 'kids', rate: 1 }
+    // YouTube Music ist zum Musikhören gedacht und bleibt fest auf Originaltempo.
+    if (isYouTubeMusic(location.hostname)) return { key: 'music', rate: 1 }
     const href = (location.href || '').toLowerCase()
     // Kanalregeln sind spezifischer als die bisherigen URL-Muster.
     const channelRule = rules.find(r => r.type === 'channel' && isYouTube(location.hostname) && [r.pattern, ...(r.aliases || [])].some(key => channels.includes(key)))
@@ -212,6 +215,6 @@
     return rule ? { key: `url:${rule.pattern}`, rate: rule.speed }
       : { key: 'global', rate: speed }
   }
-  globalThis.VSC_RULES = { DEFAULT_CHANNEL_RULES, LIVE_TV_HOSTS, isYouTube, isKids, isLiveTv, validSpeed, channelKey, normalizeRules, mergeDefaultRules, removedDefaultPatterns, compactChannelRules, mediaKey, readChannel, resolve }
+  globalThis.VSC_RULES = { DEFAULT_CHANNEL_RULES, LIVE_TV_HOSTS, isYouTube, isYouTubeMusic, isKids, isLiveTv, validSpeed, channelKey, normalizeRules, mergeDefaultRules, removedDefaultPatterns, compactChannelRules, mediaKey, readChannel, resolve }
   if (typeof module !== 'undefined') module.exports = globalThis.VSC_RULES
 })()
