@@ -114,8 +114,14 @@ async function run() {
     s.check(`${hostname}: Abschalten gibt Standardtempo frei`, env.video.playbackRate, 2.5)
   }
   {
-    const env = load({ hostname: 'youtubekids.com.evil', storedSpeed: 2 })
+    const env = load({ hostname: 'youtubekids.com.evil', storedSpeed: 2, nonVideo: false })
     s.check('Kids-Regel gilt nur auf echter Domain', env.video.playbackRate, 2)
+  }
+  {
+    const env = load({ hostname: 'youtubekids.com.evil', storedSpeed: 2 })
+    s.check('Ähnliche Kids-Domain löst keine Kids-Regel aus', env.diagnose().data.kids, false)
+    s.check('Ähnliche Kids-Domain fällt auf Nicht-Video-Website', env.diagnose().data.rule.key, 'non-video')
+    s.check('Ähnliche Kids-Domain startet mit 1,0×', env.video.playbackRate, 1)
   }
   return s.report()
 }

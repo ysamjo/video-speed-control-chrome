@@ -65,14 +65,14 @@ const makeEl = (over = {}) => {
 }
 
 function load({ initial = 1.8, withVideo = true, storedSpeed = 1.8, deferSettings = false,
-  cinema = true, hostname = 'example.com', pathname = '/', theater = false,
+  cinema = true, hostname = 'vimeo.com', pathname = '/', theater = false,
   theaterButton = true, applyTheaterOnClick = true, channel = null, channelName = '',
-  channelRules, removedDefaultChannels, kids = true, liveTv = true, ownerVideoId = null, ancestorOrigins = [], collab = false, metadata, toasts = [], snackbars = [],
+  channelRules, removedDefaultChannels, kids = true, liveTv = true, nonVideo = true, ownerVideoId = null, ancestorOrigins = [], collab = false, metadata, toasts = [], snackbars = [],
   initialPref = '', initialDark = false, deferRoot = false, aiSummary = false, aiSummaryAvailable = true,
   aiSummaryExpanded = false, descriptionExpanded = false, aiSummaryButton = true, aiSummaryAfterDescriptionExpand = false } = {}) {
   const winListeners = {}
   const created = [], saved = [], storageListeners = [], pendingGets = [], observers = [], messageListeners = []
-  const storage = { playbackSpeed: storedSpeed, cinemaMode: cinema, youtubeKidsNormalSpeed: kids, liveTvNormalSpeed: liveTv, youtubeAiSummary: aiSummary }
+  const storage = { playbackSpeed: storedSpeed, cinemaMode: cinema, youtubeKidsNormalSpeed: kids, liveTvNormalSpeed: liveTv, nonVideoSitesNormalSpeed: nonVideo, youtubeAiSummary: aiSummary }
   const requests = []
   if (channelRules !== undefined) storage.channelSpeeds = channelRules
   if (removedDefaultChannels !== undefined) storage.removedDefaultChannels = removedDefaultChannels
@@ -224,6 +224,10 @@ function load({ initial = 1.8, withVideo = true, storedSpeed = 1.8, deferSetting
     changeLiveTv(value) {
       storage.liveTvNormalSpeed = value
       for (const fn of storageListeners) fn({ liveTvNormalSpeed: { newValue: value } }, 'sync')
+    },
+    changeNonVideo(value) {
+      storage.nonVideoSitesNormalSpeed = value
+      for (const fn of storageListeners) fn({ nonVideoSitesNormalSpeed: { newValue: value } }, 'sync')
     },
     changeAiSummary(value) {
       storage.youtubeAiSummary = value

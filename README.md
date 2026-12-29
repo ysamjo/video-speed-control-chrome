@@ -2,7 +2,7 @@
 
 Portierung des Userscripts „Video Speed Control with Keyboard" als Chrome-Erweiterung (Manifest V3).
 
-## Kanalvorgaben und manuelles Tempo (2026.12.3)
+## Kanalvorgaben und manuelles Tempo (2026.12.4)
 
 Klick auf das Erweiterungssymbol öffnet die Verwaltung. Unter **Standardgeschwindigkeit pro Kanal** lassen sich Kanäle hinzufügen, bearbeiten und entfernen. Trage vorzugsweise den **@Handle** (z. B. `@sportstudio`) oder den vollständigen YouTube-Kanal-Link ein, wähle das Tempo und klicke auf **Einstellungen speichern**. Auch Kanal-IDs und exakte Anzeigenamen sind möglich; Handles und IDs vermeiden Verwechslungen bei gleichen Namen. Beim Speichern eines neuen Kanal-Links werden Handle und Kanal-ID einmalig über die öffentliche YouTube-Kanalseite abgeglichen; ein Server oder API-Schlüssel ist nicht nötig.
 
@@ -16,6 +16,7 @@ Klick auf das Erweiterungssymbol öffnet die Verwaltung. Unter **Standardgeschwi
 - **YouTube Kids: 1,0×** ist das Starttempo für alle Videos auf `youtubekids.com`. Die Website-Regel ist separat abschaltbar und hat den höchsten Vorrang.
 - **YouTube Music: 1,0×** ist fest auf `music.youtube.com` aktiv und nicht abschaltbar. Die Vorgabe hat Vorrang vor Kanal-, Live-TV- und URL-Regeln; pro Titel lässt sich das Tempo per Hotkey vorübergehend ändern, der nächste Titel startet wieder mit 1,0×.
 - **Live-TV: 1,0×** ist das Starttempo auf den Livestream-Seiten bekannter deutscher TV-Sender (ARD, ZDF, arte, 3sat, Phoenix, KiKA, die Dritten, Joyn, RTL+, RTL, ProSieben, Sat.1, Kabel Eins, VOX, n-tv, WELT, Tele 5, ServusTV, ORF, DW). Die Vorgabe gilt nur auf Live-Pfaden (`/live`, `/livestream`, `/live-tv` …), nicht für Mediathek-Videos auf Abruf, und ist in den Einstellungen abschaltbar. Kanalregeln haben weiterhin Vorrang; gegenüber bisherigen URL-Regeln gilt die Live-TV-Vorgabe zuerst.
+- **Nicht-Video-Websites: 1,0×** ist das Starttempo außerhalb bekannter Video-, Mediathek-, Streaming- und Social-Video-Plattformen (z. B. YouTube, Mediatheken, Vimeo, Twitch, Netflix, Prime Video, Disney+, Apple TV+, Nebula, X/Twitter, Bluesky, TikTok, Instagram, Facebook, Reddit, Threads, Mastodon). Die Option ist in den Einstellungen abschaltbar; explizite URL-Regeln haben Vorrang. `S` / `D` ändern das Tempo dort nur für das laufende Video, ohne das globale Standardtempo zu überschreiben.
 - Kanalregeln erkennen den Kanal des tatsächlich abgespielten Videos auf Watch-, Live-, Shorts-, mobilen und eingebetteten YouTube-Seiten. Bei gemeinsamen Uploads ohne Owner-Link werden die öffentlichen YouTube-Videodaten einmalig abgerufen, um den veröffentlichenden Hauptkanal zu ermitteln. Videotitel, Empfehlungen und Suchparameter lösen keine Kanalregel aus.
 - Kanal-, Kids- und YouTube-Music-Regeln bestimmen das Starttempo. **S / D ändern das Tempo und merken es nach einer halben Sekunde als neues Standardtempo** (auch über Kanäle hinweg, in allen Tabs). **R und Auswahlen im Player-Menü gelten nur für das aktuelle Video.** Pausieren, Fortsetzen und Spulen behalten die Auswahl. **Beim nächsten Video gilt die passende Kanal-/Kids-/YouTube-Music-Regel, sonst das zuletzt per S / D gewählte Standardtempo**, auch wenn YouTube das Videoelement wiederverwendet. Kanal-, Kids- und YouTube-Music-Vorgaben bleiben unverändert; dauerhafte Kanaländerungen erfolgen in den Einstellungen.
 - Ohne Treffer gilt das Standardtempo; Kanalregeln haben Vorrang vor bisherigen URL-Regeln. Innerhalb einer Regelart gewinnt die erste passende Regel. Individuelle alte URL-Regeln bleiben erhalten; der alte Beispielwert `sport = 1.1` wird durch `@sportstudio = 1.0` ersetzt. Neu ergänzte Standardkanäle aus Updates werden bei bestehenden Installationen automatisch übernommen; bewusst entfernte Standardkanäle bleiben dauerhaft entfernt. Änderungen greifen nach dem Speichern auch in offenen Tabs.
@@ -59,7 +60,7 @@ Das alte Userscript in Tampermonkey/Violentmonkey für diese Websites deaktivier
 | `watch-later.js` | Räumt `youtube.com/playlist?list=WL` auf: breite Liste, Papierkorb pro Eintrag |
 | `playlist-tools.js` | Playlist-Laufzeit und Zeitstempel-Knopf auf YouTube |
 | `background.js` | Öffnet die Einstellungen beim Toolbar-Klick |
-| `options/` | Einstellungsseite für Kanäle, YouTube Kids, YouTube Music, Live-TV, Standardtempo und Hotkeys |
+| `options/` | Einstellungsseite für Kanäle, YouTube Kids, YouTube Music, Live-TV, Nicht-Video-Websites, Standardtempo und Hotkeys |
 | `icons/` | Toolbar- und Store-Icons |
 | `test/` | Regressionstests (laufen ohne Browser, siehe unten) |
 
@@ -72,7 +73,7 @@ das 1,5-s-Enforce-Fenster über eine steuerbare Uhr sowie YouTubes Watch-Contain
 
 ```sh
 npm test          # oder direkt: node test/run.js
-npm run build     # ZIP: dist/video-speed-control-2026.12.3.zip
+npm run build     # ZIP: dist/video-speed-control-2026.12.4.zip
 ```
 
 GitHub Actions führt bei Push auf `main` und bei Pull Requests `npm test` und `npm run build` aus (`.github/workflows/ci.yml`).
@@ -85,6 +86,7 @@ GitHub Actions führt bei Push auf `main` und bei Pull Requests `npm test` und `
 | `test/channel-speed.test.js` | Kanalvorgaben und YouTube Kids: Hotkeys, Player-Änderungen, verzögerte Owner, SPA-Wechsel und Live-Einstellungen |
 | `test/youtube-music.test.js` | YouTube Music: fest 1,0×, Vorrang vor Kanal-/URL-Regeln, temporäre Hotkey-Auswahl, Rückkehr beim nächsten Titel und Domain-Abgrenzung |
 | `test/live-tv.test.js` | Live-TV-Vorgabe: Sender-Hosts und Live-Pfade, Priorität vor URL-Regeln, abschaltbar per Einstellung, Mediathek-Videos unberührt |
+| `test/non-video.test.js` | Nicht-Video-Websites: Host-Erkennung inkl. X/Twitter & Bluesky, 1,0×-Starttempo, URL-Regel-Vorrang, abschaltbar, S/D ohne Überschreiben des Standardtempos |
 | `test/hotkey-guard.test.js` | Hotkeys greifen nicht in Eingabefelder ein (inkl. `contenteditable`, Shadow DOM, Seiten ohne Video) |
 | `test/toggle.test.js` | Umschalten 1,00× ↔ gespeichert; Toast und tatsächliche Rate stimmen überein; Player-Overrides werden mit der *gewünschten* Rate bekämpft |
 | `test/toggle-state.test.js` | Richtung des Umschalters: `R` führt aus jeder Ausgangsrate nach 1,00×, auch wenn die laufende Rate weder 1,00× noch die gespeicherte ist |

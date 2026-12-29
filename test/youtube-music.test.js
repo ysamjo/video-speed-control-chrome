@@ -62,8 +62,14 @@ async function run() {
   }
 
   {
-    const env = load({ hostname: 'music.youtube.com.evil', pathname: '/watch?v=one', storedSpeed: 2.1, cinema: false })
+    const env = load({ hostname: 'music.youtube.com.evil', pathname: '/watch?v=one', storedSpeed: 2.1, cinema: false, nonVideo: false })
     s.check('Ähnliche Fremd-Domain nutzt das Standardtempo', env.video.playbackRate, 2.1)
+  }
+  {
+    const env = load({ hostname: 'music.youtube.com.evil', pathname: '/watch?v=one', storedSpeed: 2.1, cinema: false })
+    s.check('Ähnliche Fremd-Domain löst keine Music-Regel aus', env.diagnose().data.music, false)
+    s.check('Ähnliche Fremd-Domain fällt auf Nicht-Video-Website', env.diagnose().data.rule.key, 'non-video')
+    s.check('Ähnliche Fremd-Domain startet mit 1,0×', env.video.playbackRate, 1)
   }
 
   return s.report()

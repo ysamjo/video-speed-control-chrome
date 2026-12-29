@@ -23,7 +23,7 @@ function makeElement(id = '') {
 }
 
 function loadOptions(stored = {}) {
-  const ids = ['error', 'status', 'settings-fields', 'decrease', 'increase', 'toggle', 'speed', 'kids', 'live-tv', 'cinema', 'watch-later', 'ai-summary', 'ai-summary-fallback', 'gemini-api-key', 'playlist-runtime', 'timestamp-button', 'channels', 'settings', 'add-channel', 'reset', 'diagnose', 'diagnose-result']
+  const ids = ['error', 'status', 'settings-fields', 'decrease', 'increase', 'toggle', 'speed', 'kids', 'live-tv', 'non-video', 'cinema', 'watch-later', 'ai-summary', 'ai-summary-fallback', 'gemini-api-key', 'playlist-runtime', 'timestamp-button', 'channels', 'settings', 'add-channel', 'reset', 'diagnose', 'diagnose-result']
   const elements = Object.fromEntries(ids.map(id => [id, makeElement(id)]))
   const data = { channelSpeeds: [], ...stored }
   const saved = []
@@ -61,6 +61,7 @@ async function run() {
     await tick(0)
     s.check('KI-Zusammenfassung ist in den Standardeinstellungen aus', elements['ai-summary'].checked, false)
     s.check('Live-TV ist in den Standardeinstellungen an', elements['live-tv'].checked, true)
+    s.check('Nicht-Video-Websites sind in den Standardeinstellungen an', elements['non-video'].checked, true)
     s.check('Gemini-Fallback ist in den Standardeinstellungen aus', elements['ai-summary-fallback'].checked, false)
     s.check('Gemini-API-Key ist standardmäßig leer', elements['gemini-api-key'].value, '')
   }
@@ -79,6 +80,7 @@ async function run() {
     elements['ai-summary'].checked = true
     elements['ai-summary-fallback'].checked = true
     elements['live-tv'].checked = false
+    elements['non-video'].checked = false
     elements['gemini-api-key'].value = '  AIzaSavedKey  '
     elements.settings.dispatch('submit')
     await tick(0)
@@ -86,6 +88,7 @@ async function run() {
     s.check('Speichern übernimmt die aktivierte KI-Zusammenfassung', stored.youtubeAiSummary, true)
     s.check('Speichern übernimmt den aktivierten Gemini-Fallback', stored.youtubeAiSummaryFallback, true)
     s.check('Speichern übernimmt die abgeschaltete Live-TV-Vorgabe', stored.liveTvNormalSpeed, false)
+    s.check('Speichern übernimmt die abgeschaltete Nicht-Video-Vorgabe', stored.nonVideoSitesNormalSpeed, false)
     s.check('Speichern übernimmt und trimmt den Gemini-API-Key', stored.geminiApiKey, 'AIzaSavedKey')
   }
 
@@ -106,6 +109,7 @@ async function run() {
     await tick(0)
     s.check('Zurücksetzen deaktiviert die KI-Zusammenfassung', saved.at(-1)?.youtubeAiSummary, false)
     s.check('Zurücksetzen schaltet Live-TV wieder ein', elements['live-tv'].checked, true)
+    s.check('Zurücksetzen schaltet Nicht-Video-Websites wieder ein', elements['non-video'].checked, true)
     s.check('Zurücksetzen deaktiviert den Gemini-Fallback', saved.at(-1)?.youtubeAiSummaryFallback, false)
     s.check('Zurücksetzen leert den Gemini-API-Key', saved.at(-1)?.geminiApiKey, '')
     s.check('Zurücksetzen aktualisiert die Checkbox', elements['ai-summary'].checked, false)

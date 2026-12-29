@@ -9,7 +9,7 @@
 <body>
   <main>
     <h1>Video Speed Control</h1>
-    <p class="intro">Dein Standardtempo für Videos. Eigene Vorgaben für einzelne YouTube-Kanäle, YouTube Kids und Live-TV-Seiten; YouTube Music läuft immer mit 1,0×.</p>
+    <p class="intro">Dein Standardtempo für Videos. Eigene Vorgaben für einzelne YouTube-Kanäle, YouTube Kids, Live-TV-Seiten und Nicht-Video-Websites; YouTube Music läuft immer mit 1,0×.</p>
     <p id="error" class="error" role="alert" tabindex="-1" hidden></p>
     <section aria-labelledby="diagnose-title">
       <h2 id="diagnose-title">Erkannter Kanal</h2>
@@ -44,15 +44,22 @@
             <span><strong>Live-TV mit 1,0× starten</strong><br>Gilt auf den Livestream-Seiten bekannter Sender (z. B. ARD, ZDF, arte, Joyn, RTL+ sowie die Dritten und Privatsender) – nicht für Mediathek-Videos auf Abruf. Manuell überschreibbar bis zum nächsten Video; die Live-TV-Vorgabe hat Vorrang vor URL-Regeln.</span>
           </label>
         </section>
+        <section aria-labelledby="non-video-title">
+          <h2 id="non-video-title">Nicht-Video-Websites</h2>
+          <label class="check" for="non-video">
+            <input type="checkbox" id="non-video" name="non-video">
+            <span><strong>Videos auf Nicht-Video-Websites mit 1,0× starten</strong><br>Gilt außerhalb bekannter Video-, Mediathek-, Streaming- und Social-Video-Plattformen (z. B. YouTube, Mediatheken, Vimeo, Twitch, Netflix, X/Twitter, Bluesky). Per Hotkey oder Player temporär überschreibbar, ohne das Standardtempo zu ändern; explizite URL-Regeln haben Vorrang.</span>
+          </label>
+        </section>
         <section aria-labelledby="speed-title">
           <h2 id="speed-title">Standardtempo</h2>
           <label for="speed">Geschwindigkeit ohne feste Regel (×)</label>
           <input id="speed" name="speed" type="number" min="0.25" max="10" step="0.01" required inputmode="decimal" aria-describedby="speed-help">
-          <p id="speed-help" class="hint">0,25 bis 10. S / D ändern das Tempo für dieses Video in 0,1er-Schritten und merken es nach einer halben Sekunde als neues Standardtempo. R wechselt zwischen 1,0× und deiner Auswahl, ohne das Standardtempo zu ändern.</p>
+          <p id="speed-help" class="hint">0,25 bis 10. S / D ändern das Tempo für dieses Video in 0,1er-Schritten und merken es nach einer halben Sekunde als neues Standardtempo (außer auf Nicht-Video-Websites). R wechselt zwischen 1,0× und deiner Auswahl, ohne das Standardtempo zu ändern.</p>
         </section>
         <section aria-labelledby="hotkeys-title">
           <h2 id="hotkeys-title">Hotkeys</h2>
-          <p id="hotkeys-help">Je ein Zeichen. Die Tasten gelten auch bei Kanal-, Kids- und YouTube-Music-Vorgaben und greifen nicht beim Tippen in Eingabefelder oder mit Strg, Alt oder Cmd. Bei Buchstaben wird auch Shift ignoriert.</p>
+          <p id="hotkeys-help">Je ein Zeichen. Die Tasten gelten auch bei Kanal-, Kids-, YouTube-Music-, Live-TV- und Nicht-Video-Vorgaben und greifen nicht beim Tippen in Eingabefelder oder mit Strg, Alt oder Cmd. Bei Buchstaben wird auch Shift ignoriert.</p>
           <div class="hotkeys">
             <label for="decrease">Langsamer<input id="decrease" name="decrease" maxlength="1" required autocomplete="off" aria-describedby="hotkeys-help"></label>
             <label for="increase">Schneller<input id="increase" name="increase" maxlength="1" required autocomplete="off" aria-describedby="hotkeys-help"></label>

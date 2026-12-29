@@ -28,9 +28,20 @@ async function run() {
     const env = load({ hostname: 'example.com', pathname: '/video', cinema: false })
     const response = env.diagnose()
     s.check('Diagnose erkennt Nicht-YouTube', response.data.youtube, false)
+    s.check('Diagnose erkennt Nicht-Video-Website', response.data.videoSite, false)
+    s.check('Diagnose nutzt die Nicht-Video-Regel', response.data.rule.key, 'non-video')
+    s.check('Diagnose nennt 1,0× für Nicht-Video-Website', response.data.rule.rate, 1)
+    s.check('Diagnose nennt das laufende Tempo', response.data.currentRate, 1)
+  }
+
+  {
+    const env = load({ hostname: 'vimeo.com', pathname: '/123456', cinema: false })
+    const response = env.diagnose()
+    s.check('Diagnose erkennt Video-Website außerhalb YouTube', response.data.youtube, false)
+    s.check('Diagnose meldet videoSite = true für Vimeo', response.data.videoSite, true)
     s.check('Diagnose nutzt das Standardtempo', response.data.rule.key, 'global')
     s.check('Diagnose nennt das globale Tempo', response.data.rule.rate, 1.8)
-    s.check('Diagnose nennt das laufende Tempo', response.data.currentRate, 1.8)
+    s.check('Diagnose nennt das laufende Tempo auf Vimeo', response.data.currentRate, 1.8)
   }
 
   {
