@@ -7,6 +7,7 @@ const DEFAULTS = {
   removedDefaultChannels: null,
   youtubeKidsNormalSpeed: true,
   liveTvNormalSpeed: true,
+  nonVideoSitesNormalSpeed: true,
   youtubeAiSummary: false,
   youtubeAiSummaryFallback: false,
   geminiApiKey: '',
@@ -72,6 +73,7 @@ const render = settings => {
   $('speed').value = validSpeed(settings.playbackSpeed) ?? DEFAULTS.playbackSpeed
   $('kids').checked = settings.youtubeKidsNormalSpeed !== false
   $('live-tv').checked = settings.liveTvNormalSpeed !== false
+  $('non-video').checked = settings.nonVideoSitesNormalSpeed !== false
   $('ai-summary').checked = settings.youtubeAiSummary === true
   $('ai-summary-fallback').checked = settings.youtubeAiSummaryFallback === true
   $('gemini-api-key').value = settings.geminiApiKey || ''
@@ -129,7 +131,7 @@ const save = async event => {
     for (const rule of rules) {
       if (rule.type === 'channel' && !rule.aliases.length) rule.aliases = await resolveAliases(rule.pattern)
     }
-    await chrome.storage.sync.set({ hotkeys, playbackSpeed: speed, channelSpeeds: compactChannelRules(rules), removedDefaultChannels: removedDefaultPatterns(rules), youtubeKidsNormalSpeed: $('kids').checked, liveTvNormalSpeed: $('live-tv').checked, youtubeAiSummary: $('ai-summary').checked, youtubeAiSummaryFallback: $('ai-summary-fallback').checked, geminiApiKey: $('gemini-api-key').value.trim(), cinemaMode: $('cinema').checked, watchLaterCleanup: $('watch-later').checked, playlistRuntime: $('playlist-runtime').checked, timestampButton: $('timestamp-button').checked })
+    await chrome.storage.sync.set({ hotkeys, playbackSpeed: speed, channelSpeeds: compactChannelRules(rules), removedDefaultChannels: removedDefaultPatterns(rules), youtubeKidsNormalSpeed: $('kids').checked, liveTvNormalSpeed: $('live-tv').checked, nonVideoSitesNormalSpeed: $('non-video').checked, youtubeAiSummary: $('ai-summary').checked, youtubeAiSummaryFallback: $('ai-summary-fallback').checked, geminiApiKey: $('gemini-api-key').value.trim(), cinemaMode: $('cinema').checked, watchLaterCleanup: $('watch-later').checked, playlistRuntime: $('playlist-runtime').checked, timestampButton: $('timestamp-button').checked })
     dirty = false
     // Nach erfolgreicher Auflösung Aliasse behalten, auch wenn die Seite offen bleibt.
     ;[...$('channels').children].forEach((row, index) => { row.savedPattern = rules[index].pattern; row.aliases = rules[index].aliases })
@@ -148,7 +150,7 @@ $('reset').addEventListener('click', async () => {
     await chrome.storage.sync.set(defaults)
     dirty = false
     render(defaults)
-    showStatus('Standard wiederhergestellt: sportstudio, YouTube Kids und YouTube Music 1,0×, sonst 1,8×; Live-TV-Seiten (z. B. ARD/ZDF) 1,0×, KI-Zusammenfassung aus, Kino-Modus und Später-ansehen-Aufräumer an.')
+    showStatus('Standard wiederhergestellt: sportstudio, YouTube Kids und YouTube Music 1,0×, sonst 1,8×; Live-TV-Seiten (z. B. ARD/ZDF) und Nicht-Video-Websites 1,0×, KI-Zusammenfassung aus, Kino-Modus und Später-ansehen-Aufräumer an.')
   } catch (e) { showError(`Zurücksetzen fehlgeschlagen: ${e.message}`) }
 })
 const isYouTubeUrl = url => {
@@ -164,6 +166,7 @@ const ruleLabel = rule => {
   if (rule.key === 'kids') return `YouTube Kids (${formatRate(rule.rate)})`
   if (rule.key === 'music') return `YouTube Music (${formatRate(rule.rate)})`
   if (rule.key === 'live-tv') return `Live-TV (${formatRate(rule.rate)})`
+  if (rule.key === 'non-video') return `Nicht-Video-Website (${formatRate(rule.rate)})`
   if (rule.key.startsWith('channel:')) return `Kanalregel ${rule.key.slice(8)} (${formatRate(rule.rate)})`
   if (rule.key.startsWith('url:')) return `URL-Regel ${rule.key.slice(4)} (${formatRate(rule.rate)})`
   return `${rule.key} (${formatRate(rule.rate)})`
@@ -212,6 +215,7 @@ const renderDiagnosis = results => {
     addDiagnosisRow(list, 'YouTube Kids', data.kids ? 'ja' : 'nein')
     addDiagnosisRow(list, 'YouTube Music', data.music ? 'ja' : 'nein')
     addDiagnosisRow(list, 'Live-TV-Seite', data.liveTv ? 'ja' : 'nein')
+    addDiagnosisRow(list, 'Video-Website', data.videoSite ? 'ja' : 'nein')
     card.append(list)
     box.append(card)
   }
